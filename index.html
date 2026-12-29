@@ -1659,5 +1659,173 @@ ${content}`;
         renderAll();
         if (pinHash) lockApp();
     </script>
+    <script>
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var lang = 'bn-BD';
+  var recognition = null;
+  var listening = false;
+  var lastStart = null;
+  var lastEnd = null;
+
+  function findEditorTextarea() {
+    var nodes = document.querySelectorAll('label, span, p, div, h3, h4');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var txt = (el.textContent || '').trim();
+      if (el.children.length <= 2 && txt.length < 40 && txt.indexOf('মূল নোট') !== -1) {
+        if (el.tagName === 'LABEL' && el.htmlFor) {
+          var byId = document.getElementById(el.htmlFor);
+          if (byId && byId.tagName === 'TEXTAREA') return byId;
+        }
+        var next = el.nextElementSibling;
+        if (next && next.tagName === 'TEXTAREA') return next;
+        if (el.parentElement) {
+          var ta = el.parentElement.querySelector('textarea');
+          if (ta) return ta;
+        }
+      }
+    }
+    return null;
+  }
+
+  function saveCursor(ta) {
+    if (typeof ta.selectionStart === 'number') {
+      lastStart = ta.selectionStart;
+      lastEnd = ta.selectionEnd;
+    }
+  }
+
+  function insertAtCursor(ta, text) {
+    var clean = (text || '').trim();
+    if (!clean) return;
+    var val = ta.value || '';
+    var start = (lastStart !== null) ? Math.min(lastStart, val.length) : val.length;
+    var end = (lastEnd !== null) ? Math.min(lastEnd, val.length) : start;
+    if (end < start) end = start;
+
+    var before = val.slice(0, start);
+    var after = val.slice(end);
+    var prefix = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
+    var suffix = (after.length > 0 && !/^[\s.,!?;:।]/.test(after)) ? ' ' : '';
+    var insertion = prefix + clean + suffix;
+
+    ta.value = before + insertion + after;
+    var newPos = start + insertion.length;
+    ta.focus();
+    ta.setSelectionRange(newPos, newPos);
+    lastStart = newPos;
+    lastEnd = newPos;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    ta.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function attachVoiceBar() {
+    var ta = findEditorTextarea();
+    if (!ta || ta.dataset.vnVoiceAttached === '1') return;
+    ta.dataset.vnVoiceAttached = '1';
+    ta.spellcheck = false;
+
+    ['keyup', 'mouseup', 'touchend', 'click', 'input', 'blur'].forEach(function (ev) {
+      ta.addEventListener(ev, function () { saveCursor(ta); });
+    });
+
+    var bar = document.createElement('div');
+    bar.id = 'vn-inline-voice-bar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0 8px 0;flex-wrap:wrap;';
+
+    var micBtn = document.createElement('button');
+    micBtn.type = 'button';
+    micBtn.textContent = '🎤 কার্সরে ভয়েস যোগ করুন';
+    micBtn.style.cssText = 'padding:8px 14px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:13px;font-weight:600;cursor:pointer;';
+
+    var langBtn = document.createElement('button');
+    langBtn.type = 'button';
+    langBtn.textContent = 'বাংলা';
+    langBtn.style.cssText = 'padding:7px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;cursor:pointer;';
+
+    var status = document.createElement('span');
+    status.style.cssText = 'font-size:12px;color:#475569;';
+
+    function setIdle(msg) {
+      listening = false;
+      micBtn.textContent = '🎤 কার্সরে ভয়েস যোগ করুন';
+      micBtn.style.background = '#4f46e5';
+      status.textContent = msg || '';
+    }
+
+    langBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      lang = (lang === 'bn-BD') ? 'en-US' : 'bn-BD';
+      langBtn.textContent = (lang === 'bn-BD') ? 'বাংলা' : 'EN';
+    });
+
+    micBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    micBtn.addEventListener('touchstart', function () { saveCursor(ta); }, { passive: true });
+
+    micBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!SR) {
+        status.textContent = 'এই ব্রাউজারে ভয়েস সাপোর্ট নেই (Chrome ব্যবহার করুন)';
+        return;
+      }
+      if (listening && recognition) {
+        recognition.stop();
+        setIdle('');
+        return;
+      }
+      if (document.activeElement === ta) saveCursor(ta);
+      recognition = new SR();
+      recognition.lang = lang;
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onstart = function () {
+        listening = true;
+        micBtn.textContent = '⏹️ শুনছি... থামান';
+        micBtn.style.background = '#dc2626';
+        status.textContent = (lang === 'bn-BD') ? 'বাংলায় বলুন...' : 'Speak in English...';
+      };
+
+      recognition.onresult = function (event) {
+        var text = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+        insertAtCursor(ta, text);
+        setIdle('যোগ হয়েছে ✓');
+      };
+
+      recognition.onerror = function (event) {
+        if (event.error === 'not-allowed') {
+          setIdle('মাইক্রোফোন অনুমতি দিন');
+        } else if (event.error === 'no-speech') {
+          setIdle('কোনো কথা শোনা যায়নি');
+        } else {
+          setIdle('আবার চেষ্টা করুন');
+        }
+      };
+
+      recognition.onend = function () {
+        if (listening) setIdle('');
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        setIdle('আবার ট্যাপ করুন');
+      }
+    });
+
+    bar.appendChild(micBtn);
+    bar.appendChild(langBtn);
+    bar.appendChild(status);
+    ta.parentNode.insertBefore(bar, ta);
+  }
+
+  attachVoiceBar();
+  var observer = new MutationObserver(attachVoiceBar);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+    </script>
 </body>
 </html>
