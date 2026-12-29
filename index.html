@@ -52,6 +52,15 @@
             animation: pulse-ring 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
             z-index: -1;
         }
+        .inline-mic-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 9999px;
+            background: rgba(239, 68, 68, 0.5);
+            animation: pulse-ring 1.3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
 
         /* Live Audio Visualizer Bars */
         @keyframes wave-bar {
@@ -88,7 +97,6 @@
             <h2 class="text-lg font-bold">অ্যাপ লক করা আছে</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">আপনার ৪-ডিজিটের পিন (PIN) দিন</p>
 
-            <!-- PIN Dots Display -->
             <div id="pinDotsDisplay" class="flex justify-center gap-3 mb-2">
                 <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
                 <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
@@ -97,7 +105,6 @@
             </div>
             <p id="pinUnlockError" class="text-xs text-red-500 h-4 mb-4"></p>
 
-            <!-- Tactile Keypad -->
             <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto">
                 <button type="button" data-pin-key="1" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">1</button>
                 <button type="button" data-pin-key="2" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">2</button>
@@ -124,13 +131,13 @@
     <div class="flex h-screen overflow-hidden">
 
         <!-- Mobile Sidebar Backdrop -->
-        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
         <!-- ==================== SIDEBAR (DESKTOP) / DRAWER (MOBILE) ==================== -->
         <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
             <!-- Brand Header -->
             <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 cursor-pointer" id="brandHomeTrigger">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
                     </div>
@@ -138,7 +145,7 @@
                         <h1 class="font-bold text-base leading-tight">VoiceNote Pro</h1>
                         <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            <span>১০০% অফলাইন ও সুরক্ষিত</span>
+                            <span>অফলাইন ও সুরক্ষিত</span>
                         </p>
                     </div>
                 </div>
@@ -163,12 +170,18 @@
             <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-5">
                 <!-- Quick Filters -->
                 <div class="space-y-1">
-                    <button data-filter="all" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 transition">
+                    <button data-filter="dashboard" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            হোম ড্যাশবোর্ড
+                        </span>
+                    </button>
+                    <button data-filter="all" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                         <span class="flex items-center gap-2.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                             সব নোট (All Notes)
                         </span>
-                        <span id="countAll" class="text-xs px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800 font-semibold">0</span>
+                        <span id="countAll" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">0</span>
                     </button>
                     <button data-filter="pinned" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                         <span class="flex items-center gap-2.5">
@@ -208,7 +221,10 @@
                 <div class="relative flex-1 max-w-xl">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input id="searchInput" type="text" placeholder="বাংলা বা ইংরেজিতে নোট খুঁজুন..."
-                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
+                        class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
+                    <button id="clearSearchBtn" type="button" title="সার্চ মুছুন" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
 
                 <!-- Quick Lock Now Button (visible when PIN is enabled) -->
@@ -227,30 +243,53 @@
             <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-36 lg:pb-24">
                 <!-- Current View Header -->
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                    <div>
-                        <h2 id="currentViewTitle" class="text-xl sm:text-2xl font-bold tracking-tight">সব নোট</h2>
-                        <p id="currentViewSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">আপনার বিসিএস, ব্যাংক ও ব্যক্তিগত শর্ট নোটসমূহ</p>
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <button id="viewBackBtn" type="button" title="পেছনে যান"
+                            class="hidden mt-0.5 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-700 dark:text-slate-200 transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="min-w-0">
+                            <h2 id="currentViewTitle" class="text-xl sm:text-2xl font-bold tracking-tight truncate">হোম ড্যাশবোর্ড</h2>
+                            <p id="currentViewSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">বিসিএস, ব্যাংক ও র‍্যান্ডম নোটের সাবজেক্ট বেছে নিন</p>
+                        </div>
                     </div>
                     <div class="flex items-center gap-2">
+                        <button id="viewHomePillBtn" type="button" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                            ⌂ হোম
+                        </button>
                         <button id="addCustomSubjectBtn" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
                             + নতুন সাবজেক্ট
                         </button>
                     </div>
                 </div>
 
-                <!-- Notes Grid -->
-                <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                <!-- 1. HOME DASHBOARD CONTAINER (BCS Matrix, Bank Matrix, Random Note) -->
+                <div id="dashboardContainer" class="space-y-6"></div>
 
-                <!-- Empty State -->
-                <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-14 px-4">
+                <!-- 2. SUBJECT TWO-OPTION VIEW (গুরুত্বপূর্ণ নোট / সাধারণ নোট) -->
+                <div id="subjectBucketsContainer" class="hidden space-y-5"></div>
+
+                <!-- 3. COMPACT BUCKET SWITCHER TABS (inside important/normal view) -->
+                <div id="bucketTabsContainer" class="hidden mb-4"></div>
+
+                <!-- 4. NOTES GRID -->
+                <div id="notesGrid" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+                <!-- 5. EMPTY STATE -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-12 px-4">
                     <div class="w-20 h-20 rounded-3xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500 flex items-center justify-center mb-4">
                         <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
                     </div>
-                    <h3 class="text-lg font-bold mb-1">কোনো নোট পাওয়া যায়নি</h3>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">মাইক্রোফোন বাটনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন—সাথে সাথেই আপনার নোট তৈরি হয়ে যাবে!</p>
-                    <button id="emptyStateRecordBtn" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition">
-                        প্রথম ভয়েস নোট রেকর্ড করুন
-                    </button>
+                    <h3 id="emptyStateTitle" class="text-lg font-bold mb-1">কোনো নোট পাওয়া যায়নি</h3>
+                    <p id="emptyStateDesc" class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">মাইক্রোফোন বাটনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন—সাথে সাথেই আপনার নোট তৈরি হয়ে যাবে!</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <button id="emptyStateRecordBtn" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition">
+                            ভয়েস নোট রেকর্ড করুন
+                        </button>
+                        <button id="emptyStateTextBtn" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+                            লিখে নোট করুন
+                        </button>
+                    </div>
                 </div>
             </div>
         </main>
@@ -258,21 +297,21 @@
 
     <!-- ==================== MOBILE BOTTOM NAVIGATION TABS ==================== -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
-        <button data-mobile-tab="all" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]">
+        <button data-mobile-tab="dashboard" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold text-[11px]">
+            <span class="text-base">🏠</span>
+            <span>হোম</span>
+        </button>
+        <button data-mobile-tab="all" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
             <span class="text-base">📚</span>
             <span>সব নোট</span>
         </button>
-        <button data-mobile-tab="bcs" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
-            <span class="text-base">🎓</span>
-            <span>বিসিএস</span>
-        </button>
-        <button data-mobile-tab="bank" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
-            <span class="text-base">🏦</span>
-            <span>ব্যাংক</span>
+        <button data-mobile-tab="pinned" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+            <span class="text-base">⭐</span>
+            <span>গুরুত্বপূর্ণ</span>
         </button>
         <button data-mobile-tab="personal" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
             <span class="text-base">💡</span>
-            <span>ব্যক্তিগত</span>
+            <span>র‍্যান্ডম</span>
         </button>
     </nav>
 
@@ -312,7 +351,6 @@
                     <svg id="micStopIcon" class="w-9 h-9 hidden" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
                 </button>
 
-                <!-- Audio Visualizer Bars -->
                 <div id="audioVisualizer" class="hidden items-center justify-center gap-1.5 h-8 mt-4">
                     <span class="visualizer-bar"></span>
                     <span class="visualizer-bar"></span>
@@ -364,7 +402,7 @@
             <div class="p-5 overflow-y-auto space-y-4 flex-1">
                 <input type="hidden" id="editNoteId">
                 <div>
-                    <input id="noteTitleInput" type="text" placeholder="নোটের শিরোনাম (Title)..."
+                    <input id="noteTitleInput" type="text" placeholder="নোটের শিরোনাম (Title)..." spellcheck="false"
                         class="w-full text-lg font-bold bg-transparent border-b border-slate-200 dark:border-slate-800 pb-2 focus:outline-none focus:border-indigo-500">
                 </div>
 
@@ -380,10 +418,24 @@
                     </div>
                 </div>
 
-                <!-- Note Content -->
+                <!-- Note Content with Icon-Only Cursor Voice Button -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">মূল নোট (Content)</label>
-                    <textarea id="noteContentInput" rows="8" placeholder="এখানে আপনার নোট লিখুন বা ভয়েস দিয়ে তৈরি করুন..."
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="noteContentInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">মূল নোট (Content)</label>
+                        <div class="flex items-center gap-2">
+                            <span id="inlineVoiceStatus" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
+                            <button id="inlineLangBtn" type="button" title="ভয়েস ভাষা পরিবর্তন" aria-label="ভয়েস ভাষা পরিবর্তন"
+                                class="h-8 px-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:border-indigo-400 transition">
+                                বাংলা
+                            </button>
+                            <button id="inlineMicBtn" type="button" title="কার্সরে ভয়েস যোগ করুন" aria-label="কার্সরে ভয়েস যোগ করুন"
+                                class="relative w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md shadow-indigo-500/30 transition active:scale-95">
+                                <svg id="inlineMicIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0014 0m-7 7v5m-4 0h8"/></svg>
+                                <svg id="inlineStopIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="noteContentInput" rows="8" spellcheck="false" placeholder="এখানে আপনার নোট লিখুন বা উপরের মাইক আইকনে ট্যাপ করে কার্সরে ভয়েস যোগ করুন..."
                         class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
                 </div>
 
@@ -409,7 +461,7 @@
             <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/70">
                 <label class="flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
                     <input id="notePinnedCheckbox" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>গুরুত্বপূর্ণ হিসেবে পিন করুন (Pin)</span>
+                    <span>গুরুত্বপূর্ণ নোট হিসেবে রাখুন (Pin)</span>
                 </label>
                 <div class="flex items-center gap-2">
                     <button id="cancelEditorBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">বাতিল</button>
@@ -422,7 +474,6 @@
     <!-- ==================== SETTINGS, SECURITY, BYOK & INSTALL GUIDE MODAL ==================== -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <!-- Settings Header -->
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <h3 class="text-lg font-bold">সেটিংস, সিকিউরিটি ও ব্যাকআপ</h3>
                 <button id="closeSettingsModalBtn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -430,19 +481,15 @@
                 </button>
             </div>
 
-            <!-- Settings Tabs -->
             <div class="px-6 pt-3 flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
                 <button type="button" data-settings-tab="security" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">সিকিউরিটি ও ব্যাকআপ</button>
                 <button type="button" data-settings-tab="ai" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">✨ AI কী (ঐচ্ছিক)</button>
                 <button type="button" data-settings-tab="install" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">📱 ফোনে ইনস্টল</button>
             </div>
 
-            <!-- Settings Content Body -->
             <div class="p-6 overflow-y-auto space-y-5 flex-1">
-
                 <!-- TAB 1: Security & Backup -->
                 <div id="settingsTab-security" class="settings-tab-panel space-y-5">
-                    <!-- 4-Digit PIN Lock -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                         <div class="flex items-center justify-between">
                             <div>
@@ -462,7 +509,6 @@
                         </div>
                     </div>
 
-                    <!-- Export & Restore Backup -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                         <div>
                             <h4 class="text-sm font-bold">ব্যাকআপ ও রিস্টোর (Backup & Restore)</h4>
@@ -493,7 +539,7 @@
                             <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">অফলাইন মোড</span>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                            আপনার নিজের ফ্রি <strong>Google Gemini API Key</strong> (Google AI Studio থেকে পাওয়া) এখানে দিলে <strong>✨ Smart Short-Note</strong> বাটনটি আপনার ভয়েস নোটকে AI দিয়ে পরীক্ষার উপযোগী পয়েন্টে সাজিয়ে দেবে ও সঠিক সাবজেক্ট বাছাই করবে। কী না দিলেও অফলাইন ফরম্যাটার কাজ করবে।
+                            আপনার নিজের ফ্রি <strong>Google Gemini API Key</strong> (Google AI Studio থেকে পাওয়া) এখানে দিলে <strong>✨ Smart Short-Note</strong> বাটনটি আপনার ভয়েস নোটকে AI দিয়ে পরীক্ষার উপযোগী পয়েন্টে সাজিয়ে দেবে ও সঠিক সাবজেক্ট বাছাই করবে। কী না দিলেও অফলাইন ফরম্যাটার কাজ করবে।
                         </p>
                         <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy... (আপনার Gemini API Key)"
                             class="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -501,21 +547,19 @@
                             <button id="clearApiKeyBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition">Clear Key</button>
                             <button id="saveApiKeyBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">API Key সেভ করুন</button>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">🔒 আপনার API কী শুধুমাত্র আপনার ডিভাইসের <code>localStorage</code>-এ থাকে, কোথাও শেয়ার করা হয় না।</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">🔒 আপনার API কী শুধুমাত্র আপনার ডিভাইসের <code>localStorage</code>-এ থাকে।</p>
                     </div>
                 </div>
 
-                <!-- TAB 3: Install on Phone Guide -->
+                <!-- TAB 3: Install Guide -->
                 <div id="settingsTab-install" class="settings-tab-panel hidden space-y-4 text-xs leading-relaxed">
                     <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
-                        <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">📱 ফোনে আসল অ্যাপের মতো ইনস্টল করবেন যেভাবে:</h4>
+                        <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">📱 ফোনে ব্যবহারের সহজ নিয়ম:</h4>
                         <ol class="list-decimal pl-4 space-y-2 text-slate-700 dark:text-slate-300">
-                            <li>এই HTML ফাইলটি আপনার কম্পিউটার বা ফোনে সেভ করে নাম দিন <strong><code>index.html</code></strong>।</li>
-                            <li>ফ্রি ও নিরাপদ হোস্টিংয়ের জন্য ব্রাউজারে যান: <strong>app.netlify.com/drop</strong> (Netlify Drop) এবং ফোল্ডারটি ড্র্যাগ করে ছেড়ে দিন। এটি আপনাকে একটি নিরাপদ <strong>HTTPS লিংক</strong> দেবে।</li>
-                            <li><strong>Android (Chrome):</strong> সেই লিংকটি Chrome-এ ওপেন করে উপরের ডানদিকে <strong>⋮ (Menu)</strong> → <strong>"Add to Home screen"</strong> বা <strong>"Install app"</strong> ট্যাপ করুন।</li>
-                            <li><strong>iPhone (Safari):</strong> Safari-তে ওপেন করে নিচের <strong>Share (⬆️)</strong> আইকনে ট্যাপ করে <strong>"Add to Home Screen"</strong> সিলেক্ট করুন।</li>
+                            <li>এই কোডটি <strong><code>index.html</code></strong> নামে GitHub Pages বা Netlify-এ আপলোড করুন।</li>
+                            <li>লিংকটি Chrome ব্রাউজারে ওপেন করে <strong>⋮ (Menu)</strong> → <strong>"Add to Home screen"</strong> / <strong>"Create shortcut"</strong> ট্যাপ করে হোম স্ক্রিনে বসান।</li>
+                            <li>নোটগুলো নিরাপদ রাখতে মাঝে মাঝে <strong>সিকিউরিটি ও ব্যাকআপ</strong> ট্যাব থেকে <strong>JSON ব্যাকআপ</strong> ডাউনলোড করে ফোনের Downloads ফোল্ডারে রাখুন।</li>
                         </ol>
-                        <p class="pt-1 text-emerald-700 dark:text-emerald-300 font-semibold">✅ ব্যস! এখন আপনার ফোনের হোম স্ক্রিনেই আইকন চলে আসবে এবং একদম নেটিভ অ্যাপের মতো চলবে!</p>
                     </div>
                 </div>
             </div>
@@ -525,7 +569,10 @@
     <!-- ==================== CUSTOM SUBJECT MODAL ==================== -->
     <div id="subjectModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
-            <h3 class="text-base font-bold">নতুন সাবজেক্ট যোগ করুন</h3>
+            <div>
+                <h3 class="text-base font-bold">নতুন সাবজেক্ট যোগ করুন</h3>
+                <p id="subjectModalTrackLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
             <input id="customSubjectInput" type="text" placeholder="সাবজেক্টের নাম লিখুন..."
                 class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <div class="flex justify-end gap-2">
@@ -555,12 +602,13 @@
     <!-- ==================== 100% STANDALONE JAVASCRIPT ENGINE ==================== -->
     <script>
         // =========================================================================
-        // 1. DEFAULT TRACKS & SUBJECTS (BCS, BANK, PERSONAL)
+        // 1. DEFAULT TRACKS, SUBJECTS & VISUAL ICONS
         // =========================================================================
         const DEFAULT_TRACKS = [
             {
                 id: 'bcs',
-                name: 'বিসিএস (BCS)',
+                name: 'বিসিএস',
+                fullName: 'বিসিএস (BCS)',
                 icon: '🎓',
                 subjects: [
                     'বাংলা',
@@ -576,7 +624,8 @@
             },
             {
                 id: 'bank',
-                name: 'ব্যাংক (Bank Prep)',
+                name: 'ব্যাংক',
+                fullName: 'ব্যাংক (Bank Prep)',
                 icon: '🏦',
                 subjects: [
                     'Banking & Economy',
@@ -587,7 +636,8 @@
             },
             {
                 id: 'personal',
-                name: 'ব্যক্তিগত (Personal)',
+                name: 'র‍্যান্ডম নোট',
+                fullName: 'র‍্যান্ডম ও ব্যক্তিগত (Personal)',
                 icon: '💡',
                 subjects: [
                     'Quick Ideas',
@@ -597,7 +647,26 @@
             }
         ];
 
-        // localStorage Keys
+        const SUBJECT_ICONS = {
+            'বাংলা': '✍️',
+            'English': '🔤',
+            'বাংলাদেশ বিষয়াবলি': '🏛️',
+            'আন্তর্জাতিক বিষয়াবলি': '🌍',
+            'সাধারণ বিজ্ঞান': '🔬',
+            'কম্পিউটার ও আইসিটি': '💻',
+            'গাণিতিক যুক্তি ও মানসিক দক্ষতা': '📐',
+            'ভূগোল ও দুর্যোগ ব্যবস্থাপনা': '🗺️',
+            'নৈতিকতা ও সুশাসন': '⚖️',
+            'Banking & Economy': '💹',
+            'Math & Analytical': '🧮',
+            'General Knowledge': '📰',
+            'English & Translation': '📝',
+            'Quick Ideas': '⚡',
+            'Daily Notes': '📓',
+            'Study Plan': '🎯'
+        };
+
+        // Exact same localStorage Keys (preserves all previous saved notes & settings)
         const STORAGE_KEYS = {
             NOTES: 'vnp_standalone_notes_v1',
             SUBJECTS: 'vnp_standalone_custom_subjects_v1',
@@ -613,16 +682,26 @@
         let customSubjects = { bcs: [], bank: [], personal: [] };
         let pinHash = null;
         let geminiApiKey = '';
-        let activeFilter = { type: 'all', trackId: null, subject: null };
+        // View types: 'dashboard' | 'all' | 'pinned' | 'track' | 'subject' | 'subject_bucket'
+        let activeView = { type: 'dashboard', trackId: null, subject: null, bucket: null };
+        let pendingNoteDefaults = null;
+        let subjectModalTargetTrack = 'bcs';
         let searchQuery = '';
         let noteToDeleteId = null;
 
-        // Voice Recognition State
+        // Main Voice Modal State
         let recognition = null;
         let isRecording = false;
         let speechLang = 'bn-BD';
         let finalTranscript = '';
         let enteredPinBuffer = '';
+
+        // Inline Editor Cursor Voice State
+        let inlineRecognition = null;
+        let inlineListening = false;
+        let inlineSpeechLang = 'bn-BD';
+        let lastCursorStart = null;
+        let lastCursorEnd = null;
 
         // =========================================================================
         // 3. SAFE LOCALSTORAGE & CRYPTO HELPERS
@@ -630,15 +709,16 @@
         function loadStateFromStorage() {
             try {
                 const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
-                notes = rawNotes ? JSON.parse(rawNotes) : [];
+                const parsedNotes = rawNotes ? JSON.parse(rawNotes) : [];
+                notes = Array.isArray(parsedNotes) ? parsedNotes : [];
 
                 const rawSubs = localStorage.getItem(STORAGE_KEYS.SUBJECTS);
                 if (rawSubs) {
                     const parsed = JSON.parse(rawSubs);
                     customSubjects = {
-                        bcs: parsed.bcs || [],
-                        bank: parsed.bank || [],
-                        personal: parsed.personal || []
+                        bcs: Array.isArray(parsed.bcs) ? parsed.bcs : [],
+                        bank: Array.isArray(parsed.bank) ? parsed.bank : [],
+                        personal: Array.isArray(parsed.personal) ? parsed.personal : []
                     };
                 }
 
@@ -671,7 +751,6 @@
             }
         }
 
-        // SHA-256 PIN Hashing using Web Crypto API with safe fallback for non-HTTPS file://
         async function hashPin(pinStr) {
             const salted = 'vnp_salt_2026_' + pinStr;
             if (window.crypto && window.crypto.subtle) {
@@ -685,7 +764,6 @@
                     // Fallback below
                 }
             }
-            // Deterministic fallback hash if crypto.subtle is unavailable
             let hash = 5381;
             for (let i = 0; i < salted.length; i++) {
                 hash = ((hash << 5) + hash) + salted.charCodeAt(i);
@@ -693,7 +771,6 @@
             return 'fb_' + (hash >>> 0).toString(16);
         }
 
-        // Strict XSS Prevention Helper
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -703,10 +780,68 @@
                 .replace(/'/g, '&#039;');
         }
 
+        function getSubjectsForTrack(trackId) {
+            const track = DEFAULT_TRACKS.find(t => t.id === trackId);
+            return [...(track ? track.subjects : []), ...(customSubjects[trackId] || [])];
+        }
+
+        function getSubjectIcon(subName, trackId) {
+            if (SUBJECT_ICONS[subName]) return SUBJECT_ICONS[subName];
+            if (trackId === 'bank') return '💼';
+            if (trackId === 'personal') return '📝';
+            return '📘';
+        }
+
+        function getBucketCounts(trackId, subject) {
+            let important = 0;
+            let normal = 0;
+            notes.forEach(n => {
+                if (n.trackId === trackId && n.subject === subject) {
+                    if (n.pinned) important++;
+                    else normal++;
+                }
+            });
+            return { total: important + normal, important, normal };
+        }
+
+        function getContextualDefaults() {
+            if (pendingNoteDefaults) {
+                return { ...pendingNoteDefaults };
+            }
+            if (activeView.type === 'subject_bucket') {
+                return {
+                    trackId: activeView.trackId,
+                    subject: activeView.subject,
+                    pinned: activeView.bucket === 'important'
+                };
+            }
+            if (activeView.type === 'subject') {
+                return {
+                    trackId: activeView.trackId,
+                    subject: activeView.subject,
+                    pinned: false
+                };
+            }
+            if (activeView.type === 'track') {
+                const subs = getSubjectsForTrack(activeView.trackId);
+                return {
+                    trackId: activeView.trackId,
+                    subject: subs[0] || '',
+                    pinned: false
+                };
+            }
+            if (activeView.type === 'pinned') {
+                return { trackId: 'bcs', subject: 'বাংলা', pinned: true };
+            }
+            return { trackId: 'bcs', subject: 'বাংলা', pinned: false };
+        }
+
         // =========================================================================
-        // 4. BUILT-IN VOICE-TO-NOTE ENGINE (WEB SPEECH API - ZERO API KEY)
+        // 4. BUILT-IN VOICE-TO-NOTE MODAL ENGINE (WEB SPEECH API)
         // =========================================================================
-        function openVoiceModal() {
+        function openVoiceModal(customDefaults = null) {
+            stopInlineVoice();
+            pendingNoteDefaults = customDefaults ? { ...customDefaults } : null;
             document.getElementById('voiceModal').classList.remove('hidden');
             resetVoiceModalUI();
 
@@ -754,6 +889,7 @@
                 visualizer.classList.add('flex');
             } else {
                 startIcon.classList.remove('hidden');
+                stopIcon.classList.remove('hidden');
                 stopIcon.classList.add('hidden');
                 btn.classList.remove('bg-red-600', 'hover:bg-red-700', 'recording-pulse');
                 btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
@@ -802,10 +938,10 @@
                     console.error('Speech recognition error:', event.error);
                     const warnBox = document.getElementById('speechWarningBox');
                     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-                        warnBox.textContent = 'মাইক্রোফোন ব্যবহারের অনুমতি (Permission) পাওয়া যায়নি। ব্রাউজার সেটিংস থেকে Mic Allow করুন অথবা ম্যানুয়ালি লিখুন।';
+                        warnBox.textContent = 'মাইক্রোফোন ব্যবহারের অনুমতি (Permission) পাওয়া যায়নি। ব্রাউজার সেটিংস থেকে Mic Allow করুন অথবা ম্যানুয়ালি লিখুন।';
                         warnBox.classList.remove('hidden');
                     } else if (event.error === 'no-speech') {
-                        document.getElementById('recordingStatusText').textContent = 'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।';
+                        document.getElementById('recordingStatusText').textContent = 'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।';
                     }
                     stopSpeechRecognition();
                 };
@@ -836,28 +972,145 @@
         }
 
         // =========================================================================
+        // 4B. INLINE ICON-ONLY CURSOR VOICE ENGINE (INSIDE EDITOR)
+        // =========================================================================
+        function saveEditorCursor() {
+            const ta = document.getElementById('noteContentInput');
+            if (ta && typeof ta.selectionStart === 'number') {
+                lastCursorStart = ta.selectionStart;
+                lastCursorEnd = ta.selectionEnd;
+            }
+        }
+
+        function insertTextAtCursor(text) {
+            const ta = document.getElementById('noteContentInput');
+            const clean = (text || '').trim();
+            if (!ta || !clean) return;
+
+            const val = ta.value || '';
+            const start = (lastCursorStart !== null) ? Math.min(lastCursorStart, val.length) : val.length;
+            let end = (lastCursorEnd !== null) ? Math.min(lastCursorEnd, val.length) : start;
+            if (end < start) end = start;
+
+            const before = val.slice(0, start);
+            const after = val.slice(end);
+            const prefix = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
+            const suffix = (after.length > 0 && !/^[\s.,!?;:।]/.test(after)) ? ' ' : '';
+            const insertion = prefix + clean + suffix;
+
+            ta.value = before + insertion + after;
+            const newPos = start + insertion.length;
+            ta.focus();
+            ta.setSelectionRange(newPos, newPos);
+            lastCursorStart = newPos;
+            lastCursorEnd = newPos;
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function setInlineMicUI(active, statusMsg = '') {
+            inlineListening = active;
+            const micBtn = document.getElementById('inlineMicBtn');
+            const micIcon = document.getElementById('inlineMicIcon');
+            const stopIcon = document.getElementById('inlineStopIcon');
+            const statusEl = document.getElementById('inlineVoiceStatus');
+
+            if (active) {
+                micIcon.classList.add('hidden');
+                stopIcon.classList.remove('hidden');
+                micBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                micBtn.classList.add('bg-red-600', 'hover:bg-red-700', 'inline-mic-pulse');
+                micBtn.setAttribute('aria-label', 'রেকর্ডিং থামান');
+                micBtn.title = 'রেকর্ডিং থামান';
+            } else {
+                micIcon.classList.remove('hidden');
+                stopIcon.classList.add('hidden');
+                micBtn.classList.remove('bg-red-600', 'hover:bg-red-700', 'inline-mic-pulse');
+                micBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                micBtn.setAttribute('aria-label', 'কার্সরে ভয়েস যোগ করুন');
+                micBtn.title = 'কার্সরে ভয়েস যোগ করুন';
+            }
+            statusEl.textContent = statusMsg;
+        }
+
+        function stopInlineVoice() {
+            if (inlineRecognition) {
+                try { inlineRecognition.stop(); } catch (e) {}
+            }
+            setInlineMicUI(false, '');
+        }
+
+        function startInlineVoice() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const statusEl = document.getElementById('inlineVoiceStatus');
+            if (!SpeechRec) {
+                statusEl.textContent = 'Chrome ব্যবহার করুন';
+                return;
+            }
+            if (isRecording) stopSpeechRecognition();
+
+            const ta = document.getElementById('noteContentInput');
+            if (document.activeElement === ta) saveEditorCursor();
+
+            try {
+                inlineRecognition = new SpeechRec();
+                inlineRecognition.lang = inlineSpeechLang;
+                inlineRecognition.interimResults = false;
+                inlineRecognition.continuous = false;
+
+                inlineRecognition.onstart = () => {
+                    setInlineMicUI(true, inlineSpeechLang === 'bn-BD' ? 'শুনছি...' : 'Listening...');
+                };
+
+                inlineRecognition.onresult = (event) => {
+                    const text = event.results?.[0]?.[0]?.transcript || '';
+                    insertTextAtCursor(text);
+                    setInlineMicUI(false, '✓');
+                    setTimeout(() => {
+                        if (!inlineListening && statusEl.textContent === '✓') {
+                            statusEl.textContent = '';
+                        }
+                    }, 1500);
+                };
+
+                inlineRecognition.onerror = (event) => {
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        setInlineMicUI(false, 'মাইক অনুমতি দিন');
+                    } else if (event.error === 'no-speech') {
+                        setInlineMicUI(false, 'শোনা যায়নি');
+                    } else {
+                        setInlineMicUI(false, 'আবার চেষ্টা করুন');
+                    }
+                };
+
+                inlineRecognition.onend = () => {
+                    if (inlineListening) setInlineMicUI(false, '');
+                };
+
+                inlineRecognition.start();
+            } catch (err) {
+                setInlineMicUI(false, 'আবার ট্যাপ করুন');
+            }
+        }
+
+        // =========================================================================
         // 5. SMART LOCAL FORMATTER (OFFLINE) & OPTIONAL BYOK GEMINI AI
         // =========================================================================
         function formatTextLocally(rawText) {
             const cleaned = rawText.replace(/\s+/g, ' ').trim();
             if (!cleaned) return { title: 'নতুন নোট', content: '' };
 
-            // Split by Bengali dari (।), period (.), question mark, or newlines
             const sentences = cleaned
                 .split(/(?<=[।.!?])\s+|\n+/)
                 .map(s => s.trim())
                 .filter(Boolean);
 
-            // Generate a concise title from the first few words
             const words = cleaned.split(/\s+/);
             const autoTitle = words.slice(0, 6).join(' ') + (words.length > 6 ? '...' : '');
 
-            // Format into neat bullet points if multiple sentences or long text
             let formattedContent = cleaned;
             if (sentences.length > 1) {
                 formattedContent = sentences.map(s => `• ${s}`).join('\n');
             } else if (cleaned.length > 90) {
-                // Split long single-sentence speech by commas or conjunctions
                 const chunks = cleaned.split(/,\s*|\s+এবং\s+|\s+আর\s+|\s+and\s+/i).filter(Boolean);
                 formattedContent = chunks.length > 1 ? chunks.map(c => `• ${c.trim()}`).join('\n') : `• ${cleaned}`;
             }
@@ -866,6 +1119,7 @@
         }
 
         async function runSmartShortNote() {
+            if (inlineListening) stopInlineVoice();
             const titleEl = document.getElementById('noteTitleInput');
             const contentEl = document.getElementById('noteContentInput');
             const content = contentEl.value.trim();
@@ -875,16 +1129,14 @@
                 return;
             }
 
-            // If no Gemini API key is configured, run the offline local formatter
             if (!geminiApiKey) {
                 const formatted = formatTextLocally(content);
                 contentEl.value = formatted.content;
                 if (!titleEl.value.trim()) titleEl.value = formatted.title;
-                showToast('অফলাইন ফরম্যাটার দিয়ে নোট সাজানো হয়েছে!', 'success');
+                showToast('অফলাইন ফরম্যাটার দিয়ে নোট সাজানো হয়েছে!', 'success');
                 return;
             }
 
-            // BYOK Gemini 2.5 Flash Call
             const btn = document.getElementById('smartShortNoteBtn');
             const origText = btn.textContent;
             btn.disabled = true;
@@ -938,10 +1190,9 @@ ${content}`;
                     populateSubjectSelect(parsed.trackId, parsed.subject);
                 }
 
-                showToast('✨ Gemini AI দিয়ে শর্ট নোট তৈরি হয়েছে!', 'success');
+                showToast('✨ Gemini AI দিয়ে শর্ট নোট তৈরি হয়েছে!', 'success');
             } catch (err) {
                 console.error('BYOK Gemini error:', err);
-                // Seamless fallback to offline formatter
                 const formatted = formatTextLocally(content);
                 contentEl.value = formatted.content;
                 if (!titleEl.value.trim()) titleEl.value = formatted.title;
@@ -1000,12 +1251,20 @@ ${content}`;
             saveNotesToStorage();
             renderAll();
             closeEditorModal();
+
+            if (activeView.type === 'subject_bucket') {
+                const expectedPin = activeView.bucket === 'important';
+                if (trackId === activeView.trackId && subject === activeView.subject && pinned !== expectedPin) {
+                    showToast(pinned ? 'নোটটি "গুরুত্বপূর্ণ নোট"-এ রাখা হয়েছে!' : 'নোটটি "সাধারণ নোট"-এ রাখা হয়েছে!', 'success');
+                    return;
+                }
+            }
             showToast(id ? 'নোট আপডেট করা হয়েছে!' : 'নতুন নোট সংরক্ষিত হয়েছে!', 'success');
         }
 
         function sortNotes() {
             notes.sort((a, b) => {
-                if (a.pinned !== b.pinned) return b.pinned ? 1 : -1;
+                if (Boolean(a.pinned) !== Boolean(b.pinned)) return b.pinned ? 1 : -1;
                 return (b.updatedAt || 0) - (a.updatedAt || 0);
             });
         }
@@ -1017,6 +1276,9 @@ ${content}`;
             sortNotes();
             saveNotesToStorage();
             renderAll();
+            if (activeView.type === 'subject_bucket') {
+                showToast(note.pinned ? 'গুরুত্বপূর্ণ নোটে সরানো হয়েছে!' : 'সাধারণ নোটে সরানো হয়েছে!', 'success');
+            }
         }
 
         function deleteNoteConfirmed() {
@@ -1030,18 +1292,74 @@ ${content}`;
         }
 
         // =========================================================================
-        // 7. UI RENDERING
+        // 7. NAVIGATION & UI RENDERING
         // =========================================================================
-        function getSubjectsForTrack(trackId) {
-            const track = DEFAULT_TRACKS.find(t => t.id === trackId);
-            return [...(track ? track.subjects : []), ...(customSubjects[trackId] || [])];
+        function navigateTo(nextView, pushHistory = true) {
+            const normalized = {
+                type: nextView.type || 'dashboard',
+                trackId: nextView.trackId || null,
+                subject: nextView.subject || null,
+                bucket: nextView.bucket || null
+            };
+            const changed = JSON.stringify(normalized) !== JSON.stringify(activeView);
+            activeView = normalized;
+
+            if (pushHistory && changed) {
+                try {
+                    history.pushState({ view: { ...activeView } }, '');
+                } catch (e) {}
+            }
+
+            if (searchQuery && activeView.type !== 'all') {
+                // Keep search clean when clicking a folder
+                if (activeView.type === 'dashboard' || activeView.type === 'subject' || activeView.type === 'subject_bucket') {
+                    searchQuery = '';
+                    document.getElementById('searchInput').value = '';
+                    document.getElementById('clearSearchBtn').classList.add('hidden');
+                }
+            }
+
+            renderAll();
+        }
+
+        function handleBackNavigation() {
+            if (activeView.type === 'subject_bucket') {
+                navigateTo({ type: 'subject', trackId: activeView.trackId, subject: activeView.subject, bucket: null });
+            } else {
+                navigateTo({ type: 'dashboard', trackId: null, subject: null, bucket: null });
+            }
         }
 
         function renderAll() {
             document.getElementById('countAll').textContent = notes.length;
             document.getElementById('countPinned').textContent = notes.filter(n => n.pinned).length;
+            updateNavHighlights();
             renderTracksNav();
-            renderNotesGrid();
+            renderCurrentView();
+        }
+
+        function updateNavHighlights() {
+            document.querySelectorAll('.nav-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.filter === activeView.type;
+                btn.className = `nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
+                    isActive
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 font-semibold'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+            });
+
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                const tab = btn.dataset.mobileTab;
+                let active = false;
+                if (tab === 'dashboard') active = activeView.type === 'dashboard';
+                else if (tab === 'all') active = activeView.type === 'all';
+                else if (tab === 'pinned') active = activeView.type === 'pinned';
+                else if (tab === 'personal') active = activeView.trackId === 'personal';
+
+                btn.className = `mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] transition ${
+                    active ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'
+                }`;
+            });
         }
 
         function renderTracksNav() {
@@ -1050,7 +1368,7 @@ ${content}`;
 
             DEFAULT_TRACKS.forEach(track => {
                 const trackCount = notes.filter(n => n.trackId === track.id).length;
-                const isTrackActive = activeFilter.type === 'track' && activeFilter.trackId === track.id;
+                const isTrackActive = activeView.type === 'track' && activeView.trackId === track.id;
 
                 const section = document.createElement('div');
                 section.className = 'space-y-1';
@@ -1062,11 +1380,11 @@ ${content}`;
                         : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`;
                 trackBtn.innerHTML = `
-                    <span class="flex items-center gap-2 truncate"><span>${track.icon}</span><span class="truncate">${escapeHtml(track.name)}</span></span>
+                    <span class="flex items-center gap-2 truncate"><span>${track.icon}</span><span class="truncate">${escapeHtml(track.fullName)}</span></span>
                     <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">${trackCount}</span>
                 `;
                 trackBtn.onclick = () => {
-                    setFilter({ type: 'track', trackId: track.id, subject: null });
+                    navigateTo({ type: 'track', trackId: track.id, subject: null, bucket: null });
                     closeMobileSidebar();
                 };
                 section.appendChild(trackBtn);
@@ -1076,7 +1394,8 @@ ${content}`;
 
                 getSubjectsForTrack(track.id).forEach(sub => {
                     const subCount = notes.filter(n => n.trackId === track.id && n.subject === sub).length;
-                    const isSubActive = activeFilter.type === 'subject' && activeFilter.trackId === track.id && activeFilter.subject === sub;
+                    const isSubActive = (activeView.type === 'subject' || activeView.type === 'subject_bucket')
+                        && activeView.trackId === track.id && activeView.subject === sub;
                     const subBtn = document.createElement('button');
                     subBtn.className = `w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                         isSubActive
@@ -1088,7 +1407,7 @@ ${content}`;
                         ${subCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 ml-1">${subCount}</span>` : ''}
                     `;
                     subBtn.onclick = () => {
-                        setFilter({ type: 'subject', trackId: track.id, subject: sub });
+                        navigateTo({ type: 'subject', trackId: track.id, subject: sub, bucket: null });
                         closeMobileSidebar();
                     };
                     subList.appendChild(subBtn);
@@ -1099,84 +1418,379 @@ ${content}`;
             });
         }
 
-        function setFilter(filterObj) {
-            activeFilter = filterObj;
-
-            // Update sidebar quick filter styles
-            document.querySelectorAll('.nav-filter-btn').forEach(btn => {
-                const isActive = btn.dataset.filter === filterObj.type;
-                btn.className = `nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
-                    isActive
-                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`;
-            });
-
-            // Update mobile bottom tab styles
-            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
-                const tab = btn.dataset.mobileTab;
-                const active = (tab === 'all' && filterObj.type === 'all') || (tab === filterObj.trackId);
-                btn.className = `mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] transition ${
-                    active ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'
-                }`;
-            });
-
+        function renderCurrentView() {
             const titleEl = document.getElementById('currentViewTitle');
             const subEl = document.getElementById('currentViewSubtitle');
+            const backBtn = document.getElementById('viewBackBtn');
+            const homePillBtn = document.getElementById('viewHomePillBtn');
             const addSubBtn = document.getElementById('addCustomSubjectBtn');
 
-            if (filterObj.type === 'all') {
-                titleEl.textContent = 'সব নোট';
-                subEl.textContent = 'আপনার বিসিএস, ব্যাংক ও ব্যক্তিগত শর্ট নোটসমূহ';
-                addSubBtn.classList.add('hidden');
-            } else if (filterObj.type === 'pinned') {
-                titleEl.textContent = 'গুরুত্বপূর্ণ নোট (Pinned)';
-                subEl.textContent = 'পিন করে রাখা বিশেষ নোটসমূহ';
-                addSubBtn.classList.add('hidden');
-            } else if (filterObj.type === 'track') {
-                const tr = DEFAULT_TRACKS.find(t => t.id === filterObj.trackId);
-                titleEl.textContent = tr ? `${tr.icon} ${tr.name}` : 'নোটসমূহ';
-                subEl.textContent = 'এই ক্যাটাগরির সকল সাবজেক্টের নোট';
-                addSubBtn.classList.remove('hidden');
-            } else if (filterObj.type === 'subject') {
-                const tr = DEFAULT_TRACKS.find(t => t.id === filterObj.trackId);
-                titleEl.textContent = filterObj.subject;
-                subEl.textContent = tr ? tr.name : '';
-                addSubBtn.classList.remove('hidden');
+            const dashboardEl = document.getElementById('dashboardContainer');
+            const bucketsEl = document.getElementById('subjectBucketsContainer');
+            const tabsEl = document.getElementById('bucketTabsContainer');
+            const gridEl = document.getElementById('notesGrid');
+            const emptyEl = document.getElementById('emptyState');
+
+            // Reset visibility
+            dashboardEl.classList.add('hidden');
+            bucketsEl.classList.add('hidden');
+            tabsEl.classList.add('hidden');
+            gridEl.classList.add('hidden');
+            emptyEl.classList.add('hidden');
+            emptyEl.classList.remove('flex');
+            backBtn.classList.add('hidden');
+            homePillBtn.classList.add('hidden');
+            addSubBtn.classList.add('hidden');
+
+            // If user is actively searching, display matched notes directly
+            if (searchQuery) {
+                const tr = activeView.trackId ? DEFAULT_TRACKS.find(t => t.id === activeView.trackId) : null;
+                titleEl.textContent = 'সার্চ ফলাফল';
+                if (activeView.subject) {
+                    subEl.textContent = `${tr ? tr.name + ' › ' : ''}${activeView.subject} — “${searchQuery}”`;
+                } else if (activeView.type === 'track' && tr) {
+                    subEl.textContent = `${tr.name} — “${searchQuery}”`;
+                } else if (activeView.type === 'pinned') {
+                    subEl.textContent = `গুরুত্বপূর্ণ নোট — “${searchQuery}”`;
+                } else {
+                    subEl.textContent = `সব নোট থেকে খোঁজা হচ্ছে: “${searchQuery}”`;
+                }
+                if (activeView.type !== 'dashboard') backBtn.classList.remove('hidden');
+                renderNotesGrid();
+                return;
             }
 
-            renderTracksNav();
+            // 1. HOME DASHBOARD (BCS Matrix, Bank Matrix, Random Note)
+            if (activeView.type === 'dashboard') {
+                titleEl.textContent = 'হোম ড্যাশবোর্ড';
+                subEl.textContent = 'সাবজেক্ট বেছে নিন অথবা দ্রুত র‍্যান্ডম নোট তৈরি করুন';
+                dashboardEl.classList.remove('hidden');
+                renderDashboard();
+                return;
+            }
+
+            // 2. SUBJECT LANDING (2 big options: গুরুত্বপূর্ণ নোট & সাধারণ নোট)
+            if (activeView.type === 'subject') {
+                const tr = DEFAULT_TRACKS.find(t => t.id === activeView.trackId);
+                titleEl.textContent = activeView.subject;
+                subEl.textContent = tr ? `${tr.icon} ${tr.name} › নোটের ধরন বেছে নিন` : 'নোটের ধরন বেছে নিন';
+                backBtn.classList.remove('hidden');
+                bucketsEl.classList.remove('hidden');
+                renderSubjectBucketChoice(activeView.trackId, activeView.subject);
+                return;
+            }
+
+            // 3. INSIDE IMPORTANT OR NORMAL NOTES OF A SUBJECT
+            if (activeView.type === 'subject_bucket') {
+                const tr = DEFAULT_TRACKS.find(t => t.id === activeView.trackId);
+                const bucketLabel = activeView.bucket === 'important' ? '⭐ গুরুত্বপূর্ণ নোট' : '📄 সাধারণ নোট';
+                titleEl.textContent = activeView.subject;
+                subEl.textContent = `${tr ? tr.name + ' › ' : ''}${bucketLabel}`;
+                backBtn.classList.remove('hidden');
+                homePillBtn.classList.remove('hidden');
+                tabsEl.classList.remove('hidden');
+                renderBucketTabs(activeView.trackId, activeView.subject, activeView.bucket);
+                renderNotesGrid();
+                return;
+            }
+
+            // 4. ALL / PINNED / TRACK LIST
+            backBtn.classList.remove('hidden');
+            if (activeView.type === 'all') {
+                titleEl.textContent = 'সব নোট';
+                subEl.textContent = 'আপনার বিসিএস, ব্যাংক ও র‍্যান্ডম নোটসমূহ';
+            } else if (activeView.type === 'pinned') {
+                titleEl.textContent = '⭐ গুরুত্বপূর্ণ নোট (Pinned)';
+                subEl.textContent = 'সব সাবজেক্টের পিন করে রাখা বিশেষ নোটসমূহ';
+            } else if (activeView.type === 'track') {
+                const tr = DEFAULT_TRACKS.find(t => t.id === activeView.trackId);
+                titleEl.textContent = tr ? `${tr.icon} ${tr.fullName}` : 'নোটসমূহ';
+                subEl.textContent = 'এই ক্যাটাগরির সকল সাবজেক্টের নোট';
+                addSubBtn.classList.remove('hidden');
+            }
             renderNotesGrid();
+        }
+
+        function openAddSubjectModal(trackId) {
+            subjectModalTargetTrack = trackId || 'bcs';
+            const tr = DEFAULT_TRACKS.find(t => t.id === subjectModalTargetTrack);
+            document.getElementById('subjectModalTrackLabel').textContent = tr ? `ক্যাটাগরি: ${tr.icon} ${tr.fullName}` : '';
+            document.getElementById('customSubjectInput').value = '';
+            document.getElementById('subjectModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('customSubjectInput').focus(), 50);
+        }
+
+        function buildMatrixCard(trackId, subName, accentClasses) {
+            const counts = getBucketCounts(trackId, subName);
+            const icon = getSubjectIcon(subName, trackId);
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${accentClasses.borderHover} rounded-2xl p-2.5 sm:p-3.5 min-h-[96px] sm:min-h-[108px] flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md transition active:scale-[0.97]`;
+
+            card.innerHTML = `
+                ${counts.total > 0 ? `<span class="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${accentClasses.badge}">${counts.total}</span>` : ''}
+                ${counts.important > 0 ? `<span class="absolute top-2 left-2 text-[11px]" title="গুরুত্বপূর্ণ নোট: ${counts.important}">⭐</span>` : ''}
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${accentClasses.iconBg} flex items-center justify-center text-lg sm:text-xl mb-1.5 transition transform group-hover:scale-105">${icon}</div>
+                <span class="text-[11px] sm:text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100 line-clamp-2 break-words w-full">${escapeHtml(subName)}</span>
+            `;
+            card.onclick = () => navigateTo({ type: 'subject', trackId, subject: subName, bucket: null });
+            return card;
+        }
+
+        function buildAddCard(trackId, labelText = '+ যোগ') {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/60 dark:hover:bg-indigo-900/20 rounded-2xl p-2.5 sm:p-3.5 min-h-[96px] sm:min-h-[108px] flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition active:scale-[0.97]';
+            btn.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center text-lg font-bold mb-1">+</div>
+                <span class="text-[11px] sm:text-xs font-bold">${escapeHtml(labelText)}</span>
+            `;
+            btn.onclick = () => openAddSubjectModal(trackId);
+            return btn;
+        }
+
+        function renderDashboard() {
+            const container = document.getElementById('dashboardContainer');
+            container.innerHTML = '';
+
+            // --- Section 1: BCS Matrix ---
+            const bcsCount = notes.filter(n => n.trackId === 'bcs').length;
+            const bcsSection = document.createElement('section');
+            bcsSection.className = 'space-y-2.5';
+            bcsSection.innerHTML = `
+                <div class="flex items-center justify-between px-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm">🎓</span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">বিসিএস (BCS)</h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300">${bcsCount}টি</span>
+                    </div>
+                    <button type="button" id="dashViewAllBcs" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">সব দেখুন →</button>
+                </div>
+            `;
+            const bcsGrid = document.createElement('div');
+            bcsGrid.className = 'grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3';
+            const bcsAccent = {
+                borderHover: 'hover:border-indigo-400 dark:hover:border-indigo-600',
+                iconBg: 'bg-indigo-50 dark:bg-indigo-900/30',
+                badge: 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'
+            };
+            getSubjectsForTrack('bcs').forEach(sub => bcsGrid.appendChild(buildMatrixCard('bcs', sub, bcsAccent)));
+            bcsGrid.appendChild(buildAddCard('bcs', 'নতুন বিষয়'));
+            bcsSection.appendChild(bcsGrid);
+            container.appendChild(bcsSection);
+            bcsSection.querySelector('#dashViewAllBcs').onclick = () => navigateTo({ type: 'track', trackId: 'bcs', subject: null, bucket: null });
+
+            // --- Section 2: Bank Matrix ---
+            const bankCount = notes.filter(n => n.trackId === 'bank').length;
+            const bankSection = document.createElement('section');
+            bankSection.className = 'space-y-2.5';
+            bankSection.innerHTML = `
+                <div class="flex items-center justify-between px-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-sm">🏦</span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">ব্যাংক (Bank)</h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300">${bankCount}টি</span>
+                    </div>
+                    <button type="button" id="dashViewAllBank" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">সব দেখুন →</button>
+                </div>
+            `;
+            const bankGrid = document.createElement('div');
+            bankGrid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3';
+            const bankAccent = {
+                borderHover: 'hover:border-emerald-400 dark:hover:border-emerald-600',
+                iconBg: 'bg-emerald-50 dark:bg-emerald-900/30',
+                badge: 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300'
+            };
+            getSubjectsForTrack('bank').forEach(sub => bankGrid.appendChild(buildMatrixCard('bank', sub, bankAccent)));
+            bankGrid.appendChild(buildAddCard('bank', 'নতুন বিষয়'));
+            bankSection.appendChild(bankGrid);
+            container.appendChild(bankSection);
+            bankSection.querySelector('#dashViewAllBank').onclick = () => navigateTo({ type: 'track', trackId: 'bank', subject: null, bucket: null });
+
+            // --- Section 3: Random Note & Personal Folders ---
+            const personalCount = notes.filter(n => n.trackId === 'personal').length;
+            const randomSection = document.createElement('section');
+            randomSection.className = 'space-y-3';
+            randomSection.innerHTML = `
+                <div class="flex items-center justify-between px-0.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center text-sm">💡</span>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">র‍্যান্ডম নোট (Random Note)</h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">${personalCount}টি</span>
+                    </div>
+                    <button type="button" id="dashViewAllPersonal" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline">সব দেখুন →</button>
+                </div>
+
+                <!-- Quick Capture Random Note Card -->
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-600/10 via-purple-500/10 to-emerald-500/10 dark:from-indigo-900/30 dark:via-purple-900/20 dark:to-emerald-900/20 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">দ্রুত র‍্যান্ডম নোট যোগ করুন</p>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">সাবজেক্ট বাছাই ছাড়াই যেকোনো আইডিয়া বা তথ্য সাথে সাথে সংরক্ষণ করুন</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="randomVoiceBtn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                            <span>ভয়েস নোট</span>
+                        </button>
+                        <button type="button" id="randomTextBtn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <span>+ লিখে নোট</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const personalGrid = document.createElement('div');
+            personalGrid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3';
+            const personalAccent = {
+                borderHover: 'hover:border-amber-400 dark:hover:border-amber-600',
+                iconBg: 'bg-amber-50 dark:bg-amber-900/30',
+                badge: 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'
+            };
+            getSubjectsForTrack('personal').forEach(sub => personalGrid.appendChild(buildMatrixCard('personal', sub, personalAccent)));
+            personalGrid.appendChild(buildAddCard('personal', 'নতুন ফোল্ডার'));
+            randomSection.appendChild(personalGrid);
+            container.appendChild(randomSection);
+
+            randomSection.querySelector('#dashViewAllPersonal').onclick = () => navigateTo({ type: 'track', trackId: 'personal', subject: null, bucket: null });
+            randomSection.querySelector('#randomVoiceBtn').onclick = () => openVoiceModal({ trackId: 'personal', subject: 'Quick Ideas', pinned: false });
+            randomSection.querySelector('#randomTextBtn').onclick = () => openEditorModal({ trackId: 'personal', subject: 'Quick Ideas', pinned: false });
+        }
+
+        function renderSubjectBucketChoice(trackId, subject) {
+            const container = document.getElementById('subjectBucketsContainer');
+            const counts = getBucketCounts(trackId, subject);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <button type="button" id="bucketImportantBtn"
+                        class="group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border-2 border-amber-200 dark:border-amber-800/70 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow-md transition active:scale-[0.98] flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-400/20 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl shrink-0 transition group-hover:scale-105">⭐</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">গুরুত্বপূর্ণ নোট</h3>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">${counts.important}টি</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">পরীক্ষার আগে দ্রুত রিভিশনের জন্য গুরুত্বপূর্ণ ও পিন করা নোট</p>
+                        </div>
+                    </button>
+
+                    <button type="button" id="bucketNormalBtn"
+                        class="group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-indigo-50 to-slate-50 dark:from-indigo-950/40 dark:to-slate-900 border-2 border-indigo-200 dark:border-indigo-800/70 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md transition active:scale-[0.98] flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl shrink-0 transition group-hover:scale-105">📄</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">সাধারণ নোট</h3>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-200/80 dark:bg-indigo-900/60 text-indigo-900 dark:text-indigo-200">${counts.normal}টি</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">এই সাবজেক্টের দৈনন্দিন পড়াশোনা ও সাধারণ সব নোট</p>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">এই সাবজেক্টে মোট <strong>${counts.total}টি</strong> নোট সংরক্ষিত আছে</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="subjectQuickVoiceBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎤 নতুন ভয়েস নোট</button>
+                        <button type="button" id="subjectQuickTextBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">+ লিখে নোট</button>
+                    </div>
+                </div>
+            `;
+
+            container.querySelector('#bucketImportantBtn').onclick = () =>
+                navigateTo({ type: 'subject_bucket', trackId, subject, bucket: 'important' });
+            container.querySelector('#bucketNormalBtn').onclick = () =>
+                navigateTo({ type: 'subject_bucket', trackId, subject, bucket: 'normal' });
+            container.querySelector('#subjectQuickVoiceBtn').onclick = () =>
+                openVoiceModal({ trackId, subject, pinned: false });
+            container.querySelector('#subjectQuickTextBtn').onclick = () =>
+                openEditorModal({ trackId, subject, pinned: false });
+        }
+
+        function renderBucketTabs(trackId, subject, activeBucket) {
+            const tabsEl = document.getElementById('bucketTabsContainer');
+            const counts = getBucketCounts(trackId, subject);
+
+            tabsEl.innerHTML = `
+                <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-800 gap-1 w-full sm:w-auto">
+                    <button type="button" id="tabImportantBtn"
+                        class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                            activeBucket === 'important'
+                                ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm'
+                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        }">
+                        <span>⭐ গুরুত্বপূর্ণ নোট</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">${counts.important}</span>
+                    </button>
+                    <button type="button" id="tabNormalBtn"
+                        class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                            activeBucket === 'normal'
+                                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        }">
+                        <span>📄 সাধারণ নোট</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${counts.normal}</span>
+                    </button>
+                </div>
+            `;
+
+            tabsEl.querySelector('#tabImportantBtn').onclick = () =>
+                navigateTo({ type: 'subject_bucket', trackId, subject, bucket: 'important' }, false);
+            tabsEl.querySelector('#tabNormalBtn').onclick = () =>
+                navigateTo({ type: 'subject_bucket', trackId, subject, bucket: 'normal' }, false);
         }
 
         function renderNotesGrid() {
             const grid = document.getElementById('notesGrid');
             const emptyState = document.getElementById('emptyState');
+            const emptyTitle = document.getElementById('emptyStateTitle');
+            const emptyDesc = document.getElementById('emptyStateDesc');
 
             const filtered = notes.filter(n => {
-                if (activeFilter.type === 'pinned' && !n.pinned) return false;
-                if (activeFilter.type === 'track' && n.trackId !== activeFilter.trackId) return false;
-                if (activeFilter.type === 'subject' && (n.trackId !== activeFilter.trackId || n.subject !== activeFilter.subject)) return false;
-
                 if (searchQuery) {
+                    if (activeView.type === 'pinned' && !n.pinned) return false;
+                    if (activeView.type === 'track' && n.trackId !== activeView.trackId) return false;
+                    if ((activeView.type === 'subject' || activeView.type === 'subject_bucket')
+                        && (n.trackId !== activeView.trackId || n.subject !== activeView.subject)) {
+                        return false;
+                    }
                     const q = searchQuery.toLowerCase();
-                    const match = (n.title || '').toLowerCase().includes(q)
+                    return (n.title || '').toLowerCase().includes(q)
                         || (n.content || '').toLowerCase().includes(q)
                         || (n.subject || '').toLowerCase().includes(q)
                         || (n.tags || []).some(t => t.toLowerCase().includes(q));
-                    if (!match) return false;
+                }
+
+                if (activeView.type === 'pinned' && !n.pinned) return false;
+                if (activeView.type === 'track' && n.trackId !== activeView.trackId) return false;
+                if (activeView.type === 'subject_bucket') {
+                    if (n.trackId !== activeView.trackId || n.subject !== activeView.subject) return false;
+                    if (activeView.bucket === 'important' && !n.pinned) return false;
+                    if (activeView.bucket === 'normal' && n.pinned) return false;
                 }
                 return true;
             });
 
             grid.innerHTML = '';
             if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                if (activeView.type === 'subject_bucket' && !searchQuery) {
+                    emptyTitle.textContent = activeView.bucket === 'important'
+                        ? 'কোনো গুরুত্বপূর্ণ নোট এখনো নেই'
+                        : 'কোনো সাধারণ নোট এখনো নেই';
+                    emptyDesc.textContent = `“${activeView.subject}”-এর এই অংশে নতুন ভয়েস বা লিখে নোট যোগ করুন—সেটি এখানেই সেভ থাকবে।`;
+                } else {
+                    emptyTitle.textContent = 'কোনো নোট পাওয়া যায়নি';
+                    emptyDesc.textContent = 'মাইক্রোফোন বাটনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন—সাথে সাথেই আপনার নোট তৈরি হয়ে যাবে!';
+                }
                 emptyState.classList.remove('hidden');
                 emptyState.classList.add('flex');
                 return;
             }
+
             emptyState.classList.add('hidden');
             emptyState.classList.remove('flex');
+            grid.classList.remove('hidden');
 
             filtered.forEach(note => {
                 const tr = DEFAULT_TRACKS.find(t => t.id === note.trackId);
@@ -1184,7 +1798,7 @@ ${content}`;
                 const langBadge = note.language === 'en' ? 'EN' : note.language === 'mixed' ? 'BN+EN' : 'বাংলা';
 
                 const card = document.createElement('article');
-                card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between';
+                card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between';
 
                 card.innerHTML = `
                     <div>
@@ -1192,7 +1806,7 @@ ${content}`;
                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 truncate max-w-[80%]">
                                 ${tr ? tr.icon : '📝'} ${escapeHtml(note.subject || (tr ? tr.name : 'General'))}
                             </span>
-                            <button class="pin-btn p-1.5 rounded-lg transition ${note.pinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/20' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="পিন করুন">
+                            <button class="pin-btn p-1.5 rounded-lg transition ${note.pinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/20' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="${note.pinned ? 'সাধারণ নোটে নিন' : 'গুরুত্বপূর্ণ নোটে নিন'}">
                                 <svg class="w-4 h-4" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
                             </button>
                         </div>
@@ -1243,38 +1857,56 @@ ${content}`;
         // =========================================================================
         function populateTrackSelect() {
             document.getElementById('noteTrackSelect').innerHTML =
-                DEFAULT_TRACKS.map(t => `<option value="${t.id}">${t.icon} ${escapeHtml(t.name)}</option>`).join('');
+                DEFAULT_TRACKS.map(t => `<option value="${t.id}">${t.icon} ${escapeHtml(t.fullName)}</option>`).join('');
         }
 
         function populateSubjectSelect(trackId, selectedSubject = '') {
             const subSelect = document.getElementById('noteSubjectSelect');
             const subjects = getSubjectsForTrack(trackId);
-            subSelect.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-            if (selectedSubject && subjects.includes(selectedSubject)) {
-                subSelect.value = selectedSubject;
-            }
+            const list = (selectedSubject && !subjects.includes(selectedSubject))
+                ? [...subjects, selectedSubject]
+                : subjects;
+            subSelect.innerHTML = list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (selectedSubject) subSelect.value = selectedSubject;
         }
 
         function openEditorModal(note = null) {
+            stopInlineVoice();
             populateTrackSelect();
+
             const isEdit = !!(note && note.id);
+            const defaults = getContextualDefaults();
+            pendingNoteDefaults = null;
+
             document.getElementById('editorModalTitle').textContent = isEdit ? 'নোট এডিট করুন' : 'নতুন নোট';
             document.getElementById('editNoteId').value = isEdit ? note.id : '';
             document.getElementById('noteTitleInput').value = note?.title || '';
             document.getElementById('noteContentInput').value = note?.content || '';
 
-            const defaultTrack = note?.trackId || activeFilter.trackId || 'bcs';
-            document.getElementById('noteTrackSelect').value = defaultTrack;
-            populateSubjectSelect(defaultTrack, note?.subject || activeFilter.subject || '');
+            const chosenTrack = note?.trackId || defaults.trackId || 'bcs';
+            const chosenSubject = note?.subject || defaults.subject || '';
+            document.getElementById('noteTrackSelect').value = chosenTrack;
+            populateSubjectSelect(chosenTrack, chosenSubject);
 
+            const chosenLang = note?.language || 'bn';
             document.getElementById('noteTagsInput').value = (note?.tags || []).join(', ');
-            document.getElementById('noteLangSelect').value = note?.language || 'bn';
-            document.getElementById('notePinnedCheckbox').checked = !!note?.pinned;
+            document.getElementById('noteLangSelect').value = chosenLang;
+            document.getElementById('notePinnedCheckbox').checked =
+                (note && typeof note.pinned === 'boolean') ? note.pinned : Boolean(defaults.pinned);
+
+            // Match inline mic language with note language
+            inlineSpeechLang = (chosenLang === 'en') ? 'en-US' : 'bn-BD';
+            document.getElementById('inlineLangBtn').textContent = inlineSpeechLang === 'en-US' ? 'EN' : 'বাংলা';
+
+            lastCursorStart = null;
+            lastCursorEnd = null;
+            setInlineMicUI(false, '');
 
             document.getElementById('editorModal').classList.remove('hidden');
         }
 
         function closeEditorModal() {
+            stopInlineVoice();
             document.getElementById('editorModal').classList.add('hidden');
         }
 
@@ -1300,7 +1932,7 @@ ${content}`;
 
             const aiBadge = document.getElementById('apiKeyStatusBadge');
             if (geminiApiKey) {
-                aiBadge.textContent = 'AI সক্রিয়';
+                aiBadge.textContent = 'AI সক্রিয়';
                 aiBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
             } else {
                 aiBadge.textContent = 'অফলাইন মোড';
@@ -1310,6 +1942,8 @@ ${content}`;
 
         function lockApp() {
             if (!pinHash) return;
+            stopInlineVoice();
+            if (isRecording) stopSpeechRecognition();
             enteredPinBuffer = '';
             updatePinDotsUI();
             document.getElementById('pinUnlockError').textContent = '';
@@ -1318,13 +1952,8 @@ ${content}`;
         }
 
         function updatePinDotsUI() {
-            const dots = document.querySelectorAll('.pin-dot');
-            dots.forEach((dot, i) => {
-                if (i < enteredPinBuffer.length) {
-                    dot.classList.add('bg-indigo-600');
-                } else {
-                    dot.classList.remove('bg-indigo-600');
-                }
+            document.querySelectorAll('.pin-dot').forEach((dot, i) => {
+                dot.classList.toggle('bg-indigo-600', i < enteredPinBuffer.length);
             });
         }
 
@@ -1411,6 +2040,20 @@ ${content}`;
         document.getElementById('openSidebarBtn').onclick = openMobileSidebar;
         document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
         document.getElementById('sidebarBackdrop').onclick = closeMobileSidebar;
+        document.getElementById('brandHomeTrigger').onclick = () => {
+            navigateTo({ type: 'dashboard', trackId: null, subject: null, bucket: null });
+            closeMobileSidebar();
+        };
+
+        document.getElementById('viewBackBtn').onclick = handleBackNavigation;
+        document.getElementById('viewHomePillBtn').onclick = () =>
+            navigateTo({ type: 'dashboard', trackId: null, subject: null, bucket: null });
+
+        window.addEventListener('popstate', (e) => {
+            if (e.state && e.state.view) {
+                navigateTo(e.state.view, false);
+            }
+        });
 
         // Theme Toggle
         document.getElementById('themeToggleBtn').onclick = () => {
@@ -1421,7 +2064,7 @@ ${content}`;
         // Sidebar Quick Filters
         document.querySelectorAll('.nav-filter-btn').forEach(btn => {
             btn.onclick = () => {
-                setFilter({ type: btn.dataset.filter, trackId: null, subject: null });
+                navigateTo({ type: btn.dataset.filter, trackId: null, subject: null, bucket: null });
                 closeMobileSidebar();
             };
         });
@@ -1430,22 +2073,35 @@ ${content}`;
         document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
             btn.onclick = () => {
                 const tab = btn.dataset.mobileTab;
-                if (tab === 'all') setFilter({ type: 'all', trackId: null, subject: null });
-                else setFilter({ type: 'track', trackId: tab, subject: null });
+                if (tab === 'personal') navigateTo({ type: 'track', trackId: 'personal', subject: null, bucket: null });
+                else navigateTo({ type: tab, trackId: null, subject: null, bucket: null });
             };
         });
 
         // Search Input
-        document.getElementById('searchInput').oninput = (e) => {
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.oninput = (e) => {
             searchQuery = e.target.value.trim();
-            renderNotesGrid();
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderCurrentView();
+        };
+        clearSearchBtn.onclick = () => {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCurrentView();
         };
 
         // Voice Modal Controls
         document.getElementById('sidebarRecordBtn').onclick = () => { closeMobileSidebar(); openVoiceModal(); };
-        document.getElementById('floatingMicBtn').onclick = openVoiceModal;
-        document.getElementById('emptyStateRecordBtn').onclick = openVoiceModal;
-        document.getElementById('closeVoiceModalBtn').onclick = closeVoiceModal;
+        document.getElementById('floatingMicBtn').onclick = () => openVoiceModal();
+        document.getElementById('emptyStateRecordBtn').onclick = () => openVoiceModal();
+        document.getElementById('emptyStateTextBtn').onclick = () => openEditorModal();
+        document.getElementById('closeVoiceModalBtn').onclick = () => {
+            pendingNoteDefaults = null;
+            closeVoiceModal();
+        };
 
         document.querySelectorAll('.speech-lang-btn').forEach(btn => {
             btn.onclick = () => {
@@ -1471,11 +2127,13 @@ ${content}`;
         };
 
         document.getElementById('manualFallbackBtn').onclick = () => {
+            const defaults = getContextualDefaults();
             closeVoiceModal();
-            openEditorModal();
+            openEditorModal(defaults);
         };
 
         document.getElementById('useTranscriptBtn').onclick = () => {
+            const defaults = getContextualDefaults();
             if (isRecording) stopSpeechRecognition();
             const raw = finalTranscript.trim();
             const formatted = formatTextLocally(raw);
@@ -1483,13 +2141,37 @@ ${content}`;
             openEditorModal({
                 title: formatted.title,
                 content: formatted.content,
-                trackId: activeFilter.trackId || 'bcs',
-                subject: activeFilter.subject || '',
+                trackId: defaults.trackId,
+                subject: defaults.subject,
                 language: speechLang === 'en-US' ? 'en' : 'bn',
                 tags: [],
-                pinned: false
+                pinned: defaults.pinned
             });
         };
+
+        // Editor Inline Cursor Voice Controls (Icon-Only Mic)
+        const contentTextarea = document.getElementById('noteContentInput');
+        ['keyup', 'mouseup', 'touchend', 'click', 'input', 'blur'].forEach(ev => {
+            contentTextarea.addEventListener(ev, saveEditorCursor);
+        });
+
+        document.getElementById('inlineLangBtn').onclick = (e) => {
+            e.preventDefault();
+            if (inlineListening) stopInlineVoice();
+            inlineSpeechLang = (inlineSpeechLang === 'bn-BD') ? 'en-US' : 'bn-BD';
+            document.getElementById('inlineLangBtn').textContent = (inlineSpeechLang === 'bn-BD') ? 'বাংলা' : 'EN';
+        };
+
+        const inlineMicBtn = document.getElementById('inlineMicBtn');
+        inlineMicBtn.addEventListener('mousedown', (e) => e.preventDefault());
+        inlineMicBtn.addEventListener('touchstart', () => {
+            if (document.activeElement === contentTextarea) saveEditorCursor();
+        }, { passive: true });
+        inlineMicBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (inlineListening) stopInlineVoice();
+            else startInlineVoice();
+        });
 
         // Editor Modal Controls
         document.getElementById('sidebarNewTextBtn').onclick = () => { closeMobileSidebar(); openEditorModal(); };
@@ -1500,20 +2182,21 @@ ${content}`;
         document.getElementById('smartShortNoteBtn').onclick = runSmartShortNote;
 
         // Custom Subject Modal
-        document.getElementById('addCustomSubjectBtn').onclick = () => {
-            document.getElementById('customSubjectInput').value = '';
-            document.getElementById('subjectModal').classList.remove('hidden');
-        };
+        document.getElementById('addCustomSubjectBtn').onclick = () => openAddSubjectModal(activeView.trackId || 'bcs');
         document.getElementById('cancelSubjectBtn').onclick = () => document.getElementById('subjectModal').classList.add('hidden');
         document.getElementById('saveSubjectBtn').onclick = () => {
             const name = document.getElementById('customSubjectInput').value.trim();
-            const trackId = activeFilter.trackId || 'bcs';
+            const trackId = subjectModalTargetTrack || 'bcs';
             if (!name) return;
-            if (!customSubjects[trackId].includes(name)) {
+            const existing = getSubjectsForTrack(trackId);
+            if (!existing.includes(name)) {
+                if (!Array.isArray(customSubjects[trackId])) customSubjects[trackId] = [];
                 customSubjects[trackId].push(name);
                 saveCustomSubjectsToStorage();
-                renderTracksNav();
-                showToast(`"${name}" সাবজেক্ট যোগ করা হয়েছে!`, 'success');
+                renderAll();
+                showToast(`“${name}” সাবজেক্ট যোগ করা হয়েছে!`, 'success');
+            } else {
+                showToast('এই নামের সাবজেক্ট আগে থেকেই আছে।', 'info');
             }
             document.getElementById('subjectModal').classList.add('hidden');
         };
@@ -1609,7 +2292,7 @@ ${content}`;
             exportFile(`voicenote-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
         };
         document.getElementById('exportMdBtn').onclick = () => {
-            const md = notes.map(n => `# ${n.title}\n**ক্যাটাগরি:** ${n.trackId.toUpperCase()} | **সাবজেক্ট:** ${n.subject}\n\n${n.content}\n\n---`).join('\n\n');
+            const md = notes.map(n => `# ${n.title}\n**ক্যাটাগরি:** ${(n.trackId || 'other').toUpperCase()} | **সাবজেক্ট:** ${n.subject}\n\n${n.content}\n\n---`).join('\n\n');
             exportFile(`voicenote-study-sheet-${new Date().toISOString().slice(0,10)}.md`, md, 'text/markdown');
         };
         document.getElementById('importJsonInput').onchange = (e) => {
@@ -1622,12 +2305,15 @@ ${content}`;
                     const importedNotes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
                     if (!importedNotes) throw new Error('Invalid format');
 
-                    // Merge without duplicating existing IDs
                     const existingIds = new Set(notes.map(n => n.id));
                     let added = 0;
                     importedNotes.forEach(n => {
                         if (n && typeof n === 'object' && !existingIds.has(n.id)) {
-                            notes.push(n);
+                            notes.push({
+                                ...n,
+                                trackId: n.trackId || 'personal',
+                                pinned: Boolean(n.pinned)
+                            });
                             added++;
                         }
                     });
@@ -1656,176 +2342,11 @@ ${content}`;
         loadStateFromStorage();
         sortNotes();
         updateSecurityAndAiUI();
+        try {
+            history.replaceState({ view: { ...activeView } }, '');
+        } catch (e) {}
         renderAll();
         if (pinHash) lockApp();
-    </script>
-    <script>
-(function () {
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var lang = 'bn-BD';
-  var recognition = null;
-  var listening = false;
-  var lastStart = null;
-  var lastEnd = null;
-
-  function findEditorTextarea() {
-    var nodes = document.querySelectorAll('label, span, p, div, h3, h4');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var txt = (el.textContent || '').trim();
-      if (el.children.length <= 2 && txt.length < 40 && txt.indexOf('মূল নোট') !== -1) {
-        if (el.tagName === 'LABEL' && el.htmlFor) {
-          var byId = document.getElementById(el.htmlFor);
-          if (byId && byId.tagName === 'TEXTAREA') return byId;
-        }
-        var next = el.nextElementSibling;
-        if (next && next.tagName === 'TEXTAREA') return next;
-        if (el.parentElement) {
-          var ta = el.parentElement.querySelector('textarea');
-          if (ta) return ta;
-        }
-      }
-    }
-    return null;
-  }
-
-  function saveCursor(ta) {
-    if (typeof ta.selectionStart === 'number') {
-      lastStart = ta.selectionStart;
-      lastEnd = ta.selectionEnd;
-    }
-  }
-
-  function insertAtCursor(ta, text) {
-    var clean = (text || '').trim();
-    if (!clean) return;
-    var val = ta.value || '';
-    var start = (lastStart !== null) ? Math.min(lastStart, val.length) : val.length;
-    var end = (lastEnd !== null) ? Math.min(lastEnd, val.length) : start;
-    if (end < start) end = start;
-
-    var before = val.slice(0, start);
-    var after = val.slice(end);
-    var prefix = (before.length > 0 && !/\s$/.test(before)) ? ' ' : '';
-    var suffix = (after.length > 0 && !/^[\s.,!?;:।]/.test(after)) ? ' ' : '';
-    var insertion = prefix + clean + suffix;
-
-    ta.value = before + insertion + after;
-    var newPos = start + insertion.length;
-    ta.focus();
-    ta.setSelectionRange(newPos, newPos);
-    lastStart = newPos;
-    lastEnd = newPos;
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-    ta.dispatchEvent(new Event('change', { bubbles: true }));
-  }
-
-  function attachVoiceBar() {
-    var ta = findEditorTextarea();
-    if (!ta || ta.dataset.vnVoiceAttached === '1') return;
-    ta.dataset.vnVoiceAttached = '1';
-    ta.spellcheck = false;
-
-    ['keyup', 'mouseup', 'touchend', 'click', 'input', 'blur'].forEach(function (ev) {
-      ta.addEventListener(ev, function () { saveCursor(ta); });
-    });
-
-    var bar = document.createElement('div');
-    bar.id = 'vn-inline-voice-bar';
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;margin:6px 0 8px 0;flex-wrap:wrap;';
-
-    var micBtn = document.createElement('button');
-    micBtn.type = 'button';
-    micBtn.textContent = '🎤 কার্সরে ভয়েস যোগ করুন';
-    micBtn.style.cssText = 'padding:8px 14px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:13px;font-weight:600;cursor:pointer;';
-
-    var langBtn = document.createElement('button');
-    langBtn.type = 'button';
-    langBtn.textContent = 'বাংলা';
-    langBtn.style.cssText = 'padding:7px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;cursor:pointer;';
-
-    var status = document.createElement('span');
-    status.style.cssText = 'font-size:12px;color:#475569;';
-
-    function setIdle(msg) {
-      listening = false;
-      micBtn.textContent = '🎤 কার্সরে ভয়েস যোগ করুন';
-      micBtn.style.background = '#4f46e5';
-      status.textContent = msg || '';
-    }
-
-    langBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      lang = (lang === 'bn-BD') ? 'en-US' : 'bn-BD';
-      langBtn.textContent = (lang === 'bn-BD') ? 'বাংলা' : 'EN';
-    });
-
-    micBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    micBtn.addEventListener('touchstart', function () { saveCursor(ta); }, { passive: true });
-
-    micBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!SR) {
-        status.textContent = 'এই ব্রাউজারে ভয়েস সাপোর্ট নেই (Chrome ব্যবহার করুন)';
-        return;
-      }
-      if (listening && recognition) {
-        recognition.stop();
-        setIdle('');
-        return;
-      }
-      if (document.activeElement === ta) saveCursor(ta);
-      recognition = new SR();
-      recognition.lang = lang;
-      recognition.interimResults = false;
-      recognition.continuous = false;
-
-      recognition.onstart = function () {
-        listening = true;
-        micBtn.textContent = '⏹️ শুনছি... থামান';
-        micBtn.style.background = '#dc2626';
-        status.textContent = (lang === 'bn-BD') ? 'বাংলায় বলুন...' : 'Speak in English...';
-      };
-
-      recognition.onresult = function (event) {
-        var text = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-        insertAtCursor(ta, text);
-        setIdle('যোগ হয়েছে ✓');
-      };
-
-      recognition.onerror = function (event) {
-        if (event.error === 'not-allowed') {
-          setIdle('মাইক্রোফোন অনুমতি দিন');
-        } else if (event.error === 'no-speech') {
-          setIdle('কোনো কথা শোনা যায়নি');
-        } else {
-          setIdle('আবার চেষ্টা করুন');
-        }
-      };
-
-      recognition.onend = function () {
-        if (listening) setIdle('');
-      };
-
-      try {
-        recognition.start();
-      } catch (err) {
-        setIdle('আবার ট্যাপ করুন');
-      }
-    });
-
-    bar.appendChild(micBtn);
-    bar.appendChild(langBtn);
-    bar.appendChild(status);
-    ta.parentNode.insertBefore(bar, ta);
-  }
-
-  attachVoiceBar();
-  var observer = new MutationObserver(attachVoiceBar);
-  observer.observe(document.body, { childList: true, subtree: true });
-})();
     </script>
 </body>
 </html>
