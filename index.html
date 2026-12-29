@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Mobile PWA-Friendly Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VoiceNote Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>VoiceNote Pro (Standalone) — BCS & Bank Study Notes</title>
+
+    <!-- Google Fonts: Hind Siliguri (Bengali) & Inter (English) with system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Pulsing Mic Ring Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.75; }
+            70% { transform: scale(1.45); opacity: 0; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 9999px;
+            background: rgba(239, 68, 68, 0.55);
+            animation: pulse-ring 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+
+        /* Live Audio Visualizer Bars */
+        @keyframes wave-bar {
+            0%, 100% { height: 8px; }
+            50% { height: 28px; }
+        }
+        .visualizer-bar {
+            width: 4px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #ef4444;
+            animation: wave-bar 0.75s ease-in-out infinite;
+        }
+        .visualizer-bar:nth-child(2) { animation-delay: 0.15s; }
+        .visualizer-bar:nth-child(3) { animation-delay: 0.3s; }
+        .visualizer-bar:nth-child(4) { animation-delay: 0.45s; }
+        .visualizer-bar:nth-child(5) { animation-delay: 0.2s; }
+
+        /* Subtle Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen overflow-x-hidden">
+
+    <!-- ==================== 4-DIGIT PIN LOCK OVERLAY ==================== -->
+    <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 w-full max-w-xs shadow-2xl text-center">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h2 class="text-lg font-bold">অ্যাপ লক করা আছে</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">আপনার ৪-ডিজিটের পিন (PIN) দিন</p>
+
+            <!-- PIN Dots Display -->
+            <div id="pinDotsDisplay" class="flex justify-center gap-3 mb-2">
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
+                <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-indigo-500 transition"></span>
+            </div>
+            <p id="pinUnlockError" class="text-xs text-red-500 h-4 mb-4"></p>
+
+            <!-- Tactile Keypad -->
+            <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto">
+                <button type="button" data-pin-key="1" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">1</button>
+                <button type="button" data-pin-key="2" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">2</button>
+                <button type="button" data-pin-key="3" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">3</button>
+                <button type="button" data-pin-key="4" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">4</button>
+                <button type="button" data-pin-key="5" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">5</button>
+                <button type="button" data-pin-key="6" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">6</button>
+                <button type="button" data-pin-key="7" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">7</button>
+                <button type="button" data-pin-key="8" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">8</button>
+                <button type="button" data-pin-key="9" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">9</button>
+                <button type="button" id="pinClearKey" class="py-3 rounded-2xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Clear</button>
+                <button type="button" data-pin-key="0" class="pin-key py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 font-bold text-lg transition active:scale-95">0</button>
+                <button type="button" id="pinBackKey" class="py-3 rounded-2xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+        <!-- ==================== SIDEBAR (DESKTOP) / DRAWER (MOBILE) ==================== -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+            <!-- Brand Header -->
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base leading-tight">VoiceNote Pro</h1>
+                        <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            <span>১০০% অফলাইন ও সুরক্ষিত</span>
+                        </p>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Primary Quick Actions -->
+            <div class="p-4 space-y-2">
+                <button id="sidebarRecordBtn" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white font-semibold flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition active:scale-[0.98]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    <span>ভয়েস নোট রেকর্ড করুন</span>
+                </button>
+                <button id="sidebarNewTextBtn" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>লিখে নোট তৈরি করুন</span>
+                </button>
+            </div>
+
+            <!-- Tracks & Subjects Navigation -->
+            <nav class="flex-1 overflow-y-auto px-3 pb-4 space-y-5">
+                <!-- Quick Filters -->
+                <div class="space-y-1">
+                    <button data-filter="all" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            সব নোট (All Notes)
+                        </span>
+                        <span id="countAll" class="text-xs px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800 font-semibold">0</span>
+                    </button>
+                    <button data-filter="pinned" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            গুরুত্বপূর্ণ (Pinned)
+                        </span>
+                        <span id="countPinned" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">0</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Tracks & Subjects List -->
+                <div id="tracksNavContainer" class="space-y-4"></div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <button id="openSettingsBtn" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>সেটিংস ও ব্যাকআপ</span>
+                </button>
+                <button id="themeToggleBtn" title="থিম পরিবর্তন করুন" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Top Header Bar -->
+            <header class="bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-3 flex items-center gap-2.5 sticky top-0 z-20">
+                <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="মেনু">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <!-- Search Input -->
+                <div class="relative flex-1 max-w-xl">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input id="searchInput" type="text" placeholder="বাংলা বা ইংরেজিতে নোট খুঁজুন..."
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
+                </div>
+
+                <!-- Quick Lock Now Button (visible when PIN is enabled) -->
+                <button id="headerLockBtn" class="hidden p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition" title="এখনই লক করুন">
+                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span class="hidden sm:inline">Lock</span>
+                </button>
+
+                <!-- Quick Settings Icon (Mobile) -->
+                <button id="headerSettingsBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="সেটিংস">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+            </header>
+
+            <!-- Scrollable Content Body -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-36 lg:pb-24">
+                <!-- Current View Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 id="currentViewTitle" class="text-xl sm:text-2xl font-bold tracking-tight">সব নোট</h2>
+                        <p id="currentViewSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">আপনার বিসিএস, ব্যাংক ও ব্যক্তিগত শর্ট নোটসমূহ</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="addCustomSubjectBtn" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+                            + নতুন সাবজেক্ট
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notes Grid -->
+                <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-14 px-4">
+                    <div class="w-20 h-20 rounded-3xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500 flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1">কোনো নোট পাওয়া যায়নি</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">মাইক্রোফোন বাটনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন—সাথে সাথেই আপনার নোট তৈরি হয়ে যাবে!</p>
+                    <button id="emptyStateRecordBtn" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition">
+                        প্রথম ভয়েস নোট রেকর্ড করুন
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION TABS ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
+        <button data-mobile-tab="all" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-semibold text-[11px]">
+            <span class="text-base">📚</span>
+            <span>সব নোট</span>
+        </button>
+        <button data-mobile-tab="bcs" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+            <span class="text-base">🎓</span>
+            <span>বিসিএস</span>
+        </button>
+        <button data-mobile-tab="bank" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+            <span class="text-base">🏦</span>
+            <span>ব্যাংক</span>
+        </button>
+        <button data-mobile-tab="personal" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+            <span class="text-base">💡</span>
+            <span>ব্যক্তিগত</span>
+        </button>
+    </nav>
+
+    <!-- ==================== FLOATING QUICK-CAPTURE MIC BUTTON ==================== -->
+    <button id="floatingMicBtn" title="দ্রুত ভয়েস নোট রেকর্ড করুন"
+        class="fixed bottom-20 lg:bottom-7 right-5 lg:right-7 z-30 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-600 to-emerald-500 hover:from-indigo-700 hover:to-emerald-600 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+    </button>
+
+    <!-- ==================== BUILT-IN VOICE RECORDING MODAL (ZERO API KEY) ==================== -->
+    <div id="voiceModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
+            <button id="closeVoiceModalBtn" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <h3 class="text-lg font-bold mb-1">ভয়েস-টু-নোট (Live Voice)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">কথা বলুন, সাথে সাথেই বাংলা বা ইংরেজিতে লেখা তৈরি হবে।</p>
+
+            <!-- Instant Language Switcher -->
+            <div class="grid grid-cols-2 gap-2 mb-5">
+                <button type="button" data-speech-lang="bn-BD" class="speech-lang-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 transition">
+                    🇧🇩 বাংলা (bn-BD)
+                </button>
+                <button type="button" data-speech-lang="en-US" class="speech-lang-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                    🇬🇧 English (en-US)
+                </button>
+            </div>
+
+            <!-- Unsupported Browser / Error Banner -->
+            <div id="speechWarningBox" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300"></div>
+
+            <!-- Mic Control & Visualizer -->
+            <div class="flex flex-col items-center justify-center py-4">
+                <button id="toggleRecordBtn" class="relative w-24 h-24 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-xl transition active:scale-95">
+                    <svg id="micStartIcon" class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    <svg id="micStopIcon" class="w-9 h-9 hidden" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+
+                <!-- Audio Visualizer Bars -->
+                <div id="audioVisualizer" class="hidden items-center justify-center gap-1.5 h-8 mt-4">
+                    <span class="visualizer-bar"></span>
+                    <span class="visualizer-bar"></span>
+                    <span class="visualizer-bar"></span>
+                    <span class="visualizer-bar"></span>
+                    <span class="visualizer-bar"></span>
+                </div>
+
+                <p id="recordingStatusText" class="text-xs text-slate-500 dark:text-slate-400 mt-3 text-center">রেকর্ডিং শুরু করতে মাইক বাটনে চাপ দিন</p>
+            </div>
+
+            <!-- Live Transcript Box -->
+            <div class="mt-2 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 min-h-[88px] max-h-36 overflow-y-auto">
+                <p id="liveFinalText" class="text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap"></p>
+                <p id="liveInterimText" class="text-sm text-indigo-500 dark:text-indigo-400 italic"></p>
+                <p id="livePlaceholder" class="text-xs text-slate-400">আপনার বলা কথাগুলো এখানে লাইভ দেখা যাবে...</p>
+            </div>
+
+            <!-- Voice Modal Footer Actions -->
+            <div class="mt-4 flex items-center justify-between gap-2">
+                <button id="manualFallbackBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    ম্যানুয়ালি লিখুন
+                </button>
+                <button id="useTranscriptBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition disabled:opacity-40" disabled>
+                    নোট তৈরি করুন →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NOTE EDITOR MODAL ==================== -->
+    <div id="editorModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Editor Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <h3 id="editorModalTitle" class="font-bold text-base">নতুন নোট</h3>
+                <div class="flex items-center gap-1.5">
+                    <button id="smartShortNoteBtn" type="button" title="নোটটি সুন্দর বুলেট-পয়েন্ট শর্ট নোটে সাজান (BYOK Gemini বা অফলাইন)"
+                        class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:from-indigo-700 hover:to-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <span>✨ Smart Short-Note</span>
+                    </button>
+                    <button id="closeEditorModalBtn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Editor Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <input type="hidden" id="editNoteId">
+                <div>
+                    <input id="noteTitleInput" type="text" placeholder="নোটের শিরোনাম (Title)..."
+                        class="w-full text-lg font-bold bg-transparent border-b border-slate-200 dark:border-slate-800 pb-2 focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Track & Subject Selectors -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ক্যাটাগরি (Track)</label>
+                        <select id="noteTrackSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">সাবজেক্ট (Subject)</label>
+                        <select id="noteSubjectSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                </div>
+
+                <!-- Note Content -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">মূল নোট (Content)</label>
+                    <textarea id="noteContentInput" rows="8" placeholder="এখানে আপনার নোট লিখুন বা ভয়েস দিয়ে তৈরি করুন..."
+                        class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+                </div>
+
+                <!-- Tags & Language -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ট্যাগ (কমা দিয়ে আলাদা করুন)</label>
+                        <input id="noteTagsInput" type="text" placeholder="যেমন: সংবিধান, ৪৬তম বিসিএস, গুরুত্বপূর্ণ"
+                            class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ভাষা</label>
+                        <select id="noteLangSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="bn">বাংলা (Bengali)</option>
+                            <option value="en">English</option>
+                            <option value="mixed">মিশ্র (Bn + En)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/70">
+                <label class="flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+                    <input id="notePinnedCheckbox" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                    <span>গুরুত্বপূর্ণ হিসেবে পিন করুন (Pin)</span>
+                </label>
+                <div class="flex items-center gap-2">
+                    <button id="cancelEditorBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">বাতিল</button>
+                    <button id="saveNoteBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS, SECURITY, BYOK & INSTALL GUIDE MODAL ==================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Settings Header -->
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-lg font-bold">সেটিংস, সিকিউরিটি ও ব্যাকআপ</h3>
+                <button id="closeSettingsModalBtn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Settings Tabs -->
+            <div class="px-6 pt-3 flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
+                <button type="button" data-settings-tab="security" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">সিকিউরিটি ও ব্যাকআপ</button>
+                <button type="button" data-settings-tab="ai" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">✨ AI কী (ঐচ্ছিক)</button>
+                <button type="button" data-settings-tab="install" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">📱 ফোনে ইনস্টল</button>
+            </div>
+
+            <!-- Settings Content Body -->
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+
+                <!-- TAB 1: Security & Backup -->
+                <div id="settingsTab-security" class="settings-tab-panel space-y-5">
+                    <!-- 4-Digit PIN Lock -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-sm font-bold">৪-ডিজিট অ্যাপ পিন লক (SHA-256)</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">আপনার পিন এনক্রিপ্টেড হ্যাশ হিসেবে সেভ থাকে</p>
+                            </div>
+                            <span id="pinStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">বন্ধ</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন ৪-ডিজিট পিন"
+                                class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button id="savePinBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">সেট করুন</button>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <button id="lockNowBtn" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">এখনই লক করুন</button>
+                            <button id="removePinBtn" class="hidden text-xs font-semibold text-red-500 hover:underline">পিন মুছে ফেলুন</button>
+                        </div>
+                    </div>
+
+                    <!-- Export & Restore Backup -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div>
+                            <h4 class="text-sm font-bold">ব্যাকআপ ও রিস্টোর (Backup & Restore)</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">সব নোট ফোনে ব্যাকআপ রাখুন বা নতুন ডিভাইসে রিস্টোর করুন</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-xs font-semibold transition">
+                                ⬇️ JSON ব্যাকআপ
+                            </button>
+                            <button id="exportMdBtn" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-xs font-semibold transition">
+                                📄 Markdown (.md)
+                            </button>
+                        </div>
+                        <div class="pt-1">
+                            <label class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-dashed border-emerald-400 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition">
+                                <span>⬆️ JSON ব্যাকআপ ইমপোর্ট (Restore) করুন</span>
+                                <input id="importJsonInput" type="file" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Optional BYOK Gemini API Key -->
+                <div id="settingsTab-ai" class="settings-tab-panel hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-indigo-900 dark:text-indigo-200">✨ Bring Your Own Gemini API Key</h4>
+                            <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">অফলাইন মোড</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            আপনার নিজের ফ্রি <strong>Google Gemini API Key</strong> (Google AI Studio থেকে পাওয়া) এখানে দিলে <strong>✨ Smart Short-Note</strong> বাটনটি আপনার ভয়েস নোটকে AI দিয়ে পরীক্ষার উপযোগী পয়েন্টে সাজিয়ে দেবে ও সঠিক সাবজেক্ট বাছাই করবে। কী না দিলেও অফলাইন ফরম্যাটার কাজ করবে।
+                        </p>
+                        <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy... (আপনার Gemini API Key)"
+                            class="w-full py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex items-center justify-between gap-2">
+                            <button id="clearApiKeyBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition">Clear Key</button>
+                            <button id="saveApiKeyBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">API Key সেভ করুন</button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">🔒 আপনার API কী শুধুমাত্র আপনার ডিভাইসের <code>localStorage</code>-এ থাকে, কোথাও শেয়ার করা হয় না।</p>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Install on Phone Guide -->
+                <div id="settingsTab-install" class="settings-tab-panel hidden space-y-4 text-xs leading-relaxed">
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                        <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">📱 ফোনে আসল অ্যাপের মতো ইনস্টল করবেন যেভাবে:</h4>
+                        <ol class="list-decimal pl-4 space-y-2 text-slate-700 dark:text-slate-300">
+                            <li>এই HTML ফাইলটি আপনার কম্পিউটার বা ফোনে সেভ করে নাম দিন <strong><code>index.html</code></strong>।</li>
+                            <li>ফ্রি ও নিরাপদ হোস্টিংয়ের জন্য ব্রাউজারে যান: <strong>app.netlify.com/drop</strong> (Netlify Drop) এবং ফোল্ডারটি ড্র্যাগ করে ছেড়ে দিন। এটি আপনাকে একটি নিরাপদ <strong>HTTPS লিংক</strong> দেবে।</li>
+                            <li><strong>Android (Chrome):</strong> সেই লিংকটি Chrome-এ ওপেন করে উপরের ডানদিকে <strong>⋮ (Menu)</strong> → <strong>"Add to Home screen"</strong> বা <strong>"Install app"</strong> ট্যাপ করুন।</li>
+                            <li><strong>iPhone (Safari):</strong> Safari-তে ওপেন করে নিচের <strong>Share (⬆️)</strong> আইকনে ট্যাপ করে <strong>"Add to Home Screen"</strong> সিলেক্ট করুন।</li>
+                        </ol>
+                        <p class="pt-1 text-emerald-700 dark:text-emerald-300 font-semibold">✅ ব্যস! এখন আপনার ফোনের হোম স্ক্রিনেই আইকন চলে আসবে এবং একদম নেটিভ অ্যাপের মতো চলবে!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM SUBJECT MODAL ==================== -->
+    <div id="subjectModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <h3 class="text-base font-bold">নতুন সাবজেক্ট যোগ করুন</h3>
+            <input id="customSubjectInput" type="text" placeholder="সাবজেক্টের নাম লিখুন..."
+                class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex justify-end gap-2">
+                <button id="cancelSubjectBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">বাতিল</button>
+                <button id="saveSubjectBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">যোগ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONFIRM DELETE MODAL ==================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-red-100 dark:bg-red-900/30 text-red-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+            <div>
+                <h3 class="text-base font-bold">নোটটি মুছে ফেলবেন?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">মুছে ফেললে এটি আর ফিরে পাওয়া যাবে না।</p>
+            </div>
+            <div class="flex justify-center gap-2">
+                <button id="cancelDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">না, থাক</button>
+                <button id="confirmDeleteBtn" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 100% STANDALONE JAVASCRIPT ENGINE ==================== -->
+    <script>
+        // =========================================================================
+        // 1. DEFAULT TRACKS & SUBJECTS (BCS, BANK, PERSONAL)
+        // =========================================================================
+        const DEFAULT_TRACKS = [
+            {
+                id: 'bcs',
+                name: 'বিসিএস (BCS)',
+                icon: '🎓',
+                subjects: [
+                    'বাংলা',
+                    'English',
+                    'বাংলাদেশ বিষয়াবলি',
+                    'আন্তর্জাতিক বিষয়াবলি',
+                    'সাধারণ বিজ্ঞান',
+                    'কম্পিউটার ও আইসিটি',
+                    'গাণিতিক যুক্তি ও মানসিক দক্ষতা',
+                    'ভূগোল ও দুর্যোগ ব্যবস্থাপনা',
+                    'নৈতিকতা ও সুশাসন'
+                ]
+            },
+            {
+                id: 'bank',
+                name: 'ব্যাংক (Bank Prep)',
+                icon: '🏦',
+                subjects: [
+                    'Banking & Economy',
+                    'Math & Analytical',
+                    'General Knowledge',
+                    'English & Translation'
+                ]
+            },
+            {
+                id: 'personal',
+                name: 'ব্যক্তিগত (Personal)',
+                icon: '💡',
+                subjects: [
+                    'Quick Ideas',
+                    'Daily Notes',
+                    'Study Plan'
+                ]
+            }
+        ];
+
+        // localStorage Keys
+        const STORAGE_KEYS = {
+            NOTES: 'vnp_standalone_notes_v1',
+            SUBJECTS: 'vnp_standalone_custom_subjects_v1',
+            PIN_HASH: 'vnp_standalone_pin_hash_v1',
+            GEMINI_KEY: 'vnp_standalone_gemini_key_v1',
+            THEME: 'vnp_standalone_theme_v1'
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let notes = [];
+        let customSubjects = { bcs: [], bank: [], personal: [] };
+        let pinHash = null;
+        let geminiApiKey = '';
+        let activeFilter = { type: 'all', trackId: null, subject: null };
+        let searchQuery = '';
+        let noteToDeleteId = null;
+
+        // Voice Recognition State
+        let recognition = null;
+        let isRecording = false;
+        let speechLang = 'bn-BD';
+        let finalTranscript = '';
+        let enteredPinBuffer = '';
+
+        // =========================================================================
+        // 3. SAFE LOCALSTORAGE & CRYPTO HELPERS
+        // =========================================================================
+        function loadStateFromStorage() {
+            try {
+                const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+                notes = rawNotes ? JSON.parse(rawNotes) : [];
+
+                const rawSubs = localStorage.getItem(STORAGE_KEYS.SUBJECTS);
+                if (rawSubs) {
+                    const parsed = JSON.parse(rawSubs);
+                    customSubjects = {
+                        bcs: parsed.bcs || [],
+                        bank: parsed.bank || [],
+                        personal: parsed.personal || []
+                    };
+                }
+
+                pinHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH) || null;
+                geminiApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {
+                console.error('Storage load error:', err);
+                showToast('লোকাল স্টোরেজ লোড করতে সমস্যা হয়েছে।', 'error');
+            }
+        }
+
+        function saveNotesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+            } catch (err) {
+                showToast('নোট সেভ করতে সমস্যা হয়েছে (স্টোরেজ পূর্ণ হতে পারে)।', 'error');
+            }
+        }
+
+        function saveCustomSubjectsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SUBJECTS, JSON.stringify(customSubjects));
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // SHA-256 PIN Hashing using Web Crypto API with safe fallback for non-HTTPS file://
+        async function hashPin(pinStr) {
+            const salted = 'vnp_salt_2026_' + pinStr;
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const data = new TextEncoder().encode(salted);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                } catch (e) {
+                    // Fallback below
+                }
+            }
+            // Deterministic fallback hash if crypto.subtle is unavailable
+            let hash = 5381;
+            for (let i = 0; i < salted.length; i++) {
+                hash = ((hash << 5) + hash) + salted.charCodeAt(i);
+            }
+            return 'fb_' + (hash >>> 0).toString(16);
+        }
+
+        // Strict XSS Prevention Helper
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // =========================================================================
+        // 4. BUILT-IN VOICE-TO-NOTE ENGINE (WEB SPEECH API - ZERO API KEY)
+        // =========================================================================
+        function openVoiceModal() {
+            document.getElementById('voiceModal').classList.remove('hidden');
+            resetVoiceModalUI();
+
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const warnBox = document.getElementById('speechWarningBox');
+            if (!SpeechRec) {
+                warnBox.textContent = 'দুঃখিত, আপনার বর্তমান ব্রাউজারটি ভয়েস রিকগনিশন সাপোর্ট করে না। অনুগ্রহ করে Google Chrome ব্যবহার করুন অথবা "ম্যানুয়ালি লিখুন" বাটনে চাপ দিন।';
+                warnBox.classList.remove('hidden');
+                document.getElementById('toggleRecordBtn').disabled = true;
+                document.getElementById('toggleRecordBtn').classList.add('opacity-50');
+            } else {
+                warnBox.classList.add('hidden');
+                document.getElementById('toggleRecordBtn').disabled = false;
+                document.getElementById('toggleRecordBtn').classList.remove('opacity-50');
+            }
+        }
+
+        function closeVoiceModal() {
+            if (isRecording) stopSpeechRecognition();
+            document.getElementById('voiceModal').classList.add('hidden');
+        }
+
+        function resetVoiceModalUI() {
+            finalTranscript = '';
+            document.getElementById('liveFinalText').textContent = '';
+            document.getElementById('liveInterimText').textContent = '';
+            document.getElementById('livePlaceholder').classList.remove('hidden');
+            document.getElementById('useTranscriptBtn').disabled = true;
+            document.getElementById('recordingStatusText').textContent = 'রেকর্ডিং শুরু করতে মাইক বাটনে চাপ দিন';
+            setRecordingVisualState(false);
+        }
+
+        function setRecordingVisualState(active) {
+            const btn = document.getElementById('toggleRecordBtn');
+            const startIcon = document.getElementById('micStartIcon');
+            const stopIcon = document.getElementById('micStopIcon');
+            const visualizer = document.getElementById('audioVisualizer');
+
+            if (active) {
+                startIcon.classList.add('hidden');
+                stopIcon.classList.remove('hidden');
+                btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                btn.classList.add('bg-red-600', 'hover:bg-red-700', 'recording-pulse');
+                visualizer.classList.remove('hidden');
+                visualizer.classList.add('flex');
+            } else {
+                startIcon.classList.remove('hidden');
+                stopIcon.classList.add('hidden');
+                btn.classList.remove('bg-red-600', 'hover:bg-red-700', 'recording-pulse');
+                btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                visualizer.classList.add('hidden');
+                visualizer.classList.remove('flex');
+            }
+        }
+
+        function startSpeechRecognition() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) return;
+
+            try {
+                recognition = new SpeechRec();
+                recognition.lang = speechLang;
+                recognition.continuous = true;
+                recognition.interimResults = true;
+
+                recognition.onstart = () => {
+                    isRecording = true;
+                    setRecordingVisualState(true);
+                    document.getElementById('recordingStatusText').textContent =
+                        speechLang === 'bn-BD' ? 'শুনছি (বাংলা)... শেষ হলে লাল বাটনে চাপ দিন' : 'Listening (English)... Tap stop when done';
+                    document.getElementById('speechWarningBox').classList.add('hidden');
+                };
+
+                recognition.onresult = (event) => {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += (finalTranscript ? ' ' : '') + transcript.trim();
+                        } else {
+                            interim += transcript;
+                        }
+                    }
+                    document.getElementById('liveFinalText').textContent = finalTranscript;
+                    document.getElementById('liveInterimText').textContent = interim;
+                    if (finalTranscript || interim) {
+                        document.getElementById('livePlaceholder').classList.add('hidden');
+                        document.getElementById('useTranscriptBtn').disabled = false;
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    const warnBox = document.getElementById('speechWarningBox');
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        warnBox.textContent = 'মাইক্রোফোন ব্যবহারের অনুমতি (Permission) পাওয়া যায়নি। ব্রাউজার সেটিংস থেকে Mic Allow করুন অথবা ম্যানুয়ালি লিখুন।';
+                        warnBox.classList.remove('hidden');
+                    } else if (event.error === 'no-speech') {
+                        document.getElementById('recordingStatusText').textContent = 'কোনো কথা শোনা যায়নি। আবার চেষ্টা করুন।';
+                    }
+                    stopSpeechRecognition();
+                };
+
+                recognition.onend = () => {
+                    isRecording = false;
+                    setRecordingVisualState(false);
+                    document.getElementById('liveInterimText').textContent = '';
+                    if (finalTranscript) {
+                        document.getElementById('recordingStatusText').textContent = 'রেকর্ডিং সম্পন্ন! এখন "নোট তৈরি করুন" বাটনে চাপ দিন।';
+                    } else {
+                        document.getElementById('recordingStatusText').textContent = 'আবার শুরু করতে মাইক বাটনে চাপ দিন';
+                    }
+                };
+
+                recognition.start();
+            } catch (err) {
+                showToast('ভয়েস রেকর্ডিং শুরু করা যায়নি।', 'error');
+            }
+        }
+
+        function stopSpeechRecognition() {
+            isRecording = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            setRecordingVisualState(false);
+        }
+
+        // =========================================================================
+        // 5. SMART LOCAL FORMATTER (OFFLINE) & OPTIONAL BYOK GEMINI AI
+        // =========================================================================
+        function formatTextLocally(rawText) {
+            const cleaned = rawText.replace(/\s+/g, ' ').trim();
+            if (!cleaned) return { title: 'নতুন নোট', content: '' };
+
+            // Split by Bengali dari (।), period (.), question mark, or newlines
+            const sentences = cleaned
+                .split(/(?<=[।.!?])\s+|\n+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            // Generate a concise title from the first few words
+            const words = cleaned.split(/\s+/);
+            const autoTitle = words.slice(0, 6).join(' ') + (words.length > 6 ? '...' : '');
+
+            // Format into neat bullet points if multiple sentences or long text
+            let formattedContent = cleaned;
+            if (sentences.length > 1) {
+                formattedContent = sentences.map(s => `• ${s}`).join('\n');
+            } else if (cleaned.length > 90) {
+                // Split long single-sentence speech by commas or conjunctions
+                const chunks = cleaned.split(/,\s*|\s+এবং\s+|\s+আর\s+|\s+and\s+/i).filter(Boolean);
+                formattedContent = chunks.length > 1 ? chunks.map(c => `• ${c.trim()}`).join('\n') : `• ${cleaned}`;
+            }
+
+            return { title: autoTitle, content: formattedContent };
+        }
+
+        async function runSmartShortNote() {
+            const titleEl = document.getElementById('noteTitleInput');
+            const contentEl = document.getElementById('noteContentInput');
+            const content = contentEl.value.trim();
+
+            if (!content) {
+                showToast('আগে কিছু নোট লিখুন বা ভয়েস রেকর্ড করুন।', 'error');
+                return;
+            }
+
+            // If no Gemini API key is configured, run the offline local formatter
+            if (!geminiApiKey) {
+                const formatted = formatTextLocally(content);
+                contentEl.value = formatted.content;
+                if (!titleEl.value.trim()) titleEl.value = formatted.title;
+                showToast('অফলাইন ফরম্যাটার দিয়ে নোট সাজানো হয়েছে!', 'success');
+                return;
+            }
+
+            // BYOK Gemini 2.5 Flash Call
+            const btn = document.getElementById('smartShortNoteBtn');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '✨ AI সাজাচ্ছে...';
+
+            try {
+                const subjectsMap = DEFAULT_TRACKS.map(t => ({
+                    trackId: t.id,
+                    subjects: getSubjectsForTrack(t.id)
+                }));
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+                const prompt = `You are a BCS & Bank Job study assistant. Polish this raw note into crisp, exam-ready bullet points in the EXACT SAME LANGUAGE (Bengali, English, or mixed). Also generate a concise title and pick the single best matching trackId and subject from this list: ${JSON.stringify(subjectsMap)}.
+
+Current Title: ${titleEl.value.trim() || '(none)'}
+Raw Note:
+${content}`;
+
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            responseMimeType: 'application/json',
+                            responseSchema: {
+                                type: 'OBJECT',
+                                properties: {
+                                    title: { type: 'STRING' },
+                                    content: { type: 'STRING' },
+                                    trackId: { type: 'STRING' },
+                                    subject: { type: 'STRING' }
+                                },
+                                required: ['title', 'content', 'trackId', 'subject']
+                            }
+                        }
+                    })
+                });
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('Empty AI response');
+
+                const parsed = JSON.parse(text);
+                if (parsed.title) titleEl.value = parsed.title;
+                if (parsed.content) contentEl.value = parsed.content;
+
+                if (['bcs', 'bank', 'personal'].includes(parsed.trackId)) {
+                    document.getElementById('noteTrackSelect').value = parsed.trackId;
+                    populateSubjectSelect(parsed.trackId, parsed.subject);
+                }
+
+                showToast('✨ Gemini AI দিয়ে শর্ট নোট তৈরি হয়েছে!', 'success');
+            } catch (err) {
+                console.error('BYOK Gemini error:', err);
+                // Seamless fallback to offline formatter
+                const formatted = formatTextLocally(content);
+                contentEl.value = formatted.content;
+                if (!titleEl.value.trim()) titleEl.value = formatted.title;
+                showToast('AI সংযোগে সমস্যা (API Key চেক করুন)। অফলাইন ফরম্যাটার ব্যবহার করা হয়েছে।', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+
+        // =========================================================================
+        // 6. CRUD OPERATIONS FOR NOTES
+        // =========================================================================
+        function saveNote() {
+            const id = document.getElementById('editNoteId').value;
+            const title = document.getElementById('noteTitleInput').value.trim();
+            const content = document.getElementById('noteContentInput').value.trim();
+            const trackId = document.getElementById('noteTrackSelect').value;
+            const subject = document.getElementById('noteSubjectSelect').value;
+            const language = document.getElementById('noteLangSelect').value;
+            const pinned = document.getElementById('notePinnedCheckbox').checked;
+            const tags = document.getElementById('noteTagsInput').value
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean);
+
+            if (!title && !content) {
+                showToast('অনুগ্রহ করে শিরোনাম বা নোট লিখুন।', 'error');
+                return;
+            }
+
+            const now = Date.now();
+            const finalTitle = title || formatTextLocally(content).title;
+
+            if (id) {
+                const idx = notes.findIndex(n => n.id === id);
+                if (idx > -1) {
+                    notes[idx] = { ...notes[idx], title: finalTitle, content, trackId, subject, language, pinned, tags, updatedAt: now };
+                }
+            } else {
+                notes.unshift({
+                    id: 'note_' + now + '_' + Math.random().toString(36).slice(2, 6),
+                    title: finalTitle,
+                    content,
+                    trackId,
+                    subject,
+                    language,
+                    pinned,
+                    tags,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            }
+
+            sortNotes();
+            saveNotesToStorage();
+            renderAll();
+            closeEditorModal();
+            showToast(id ? 'নোট আপডেট করা হয়েছে!' : 'নতুন নোট সংরক্ষিত হয়েছে!', 'success');
+        }
+
+        function sortNotes() {
+            notes.sort((a, b) => {
+                if (a.pinned !== b.pinned) return b.pinned ? 1 : -1;
+                return (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+        }
+
+        function togglePinNote(noteId) {
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+            note.pinned = !note.pinned;
+            sortNotes();
+            saveNotesToStorage();
+            renderAll();
+        }
+
+        function deleteNoteConfirmed() {
+            if (!noteToDeleteId) return;
+            notes = notes.filter(n => n.id !== noteToDeleteId);
+            saveNotesToStorage();
+            renderAll();
+            noteToDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+            showToast('নোটটি মুছে ফেলা হয়েছে।', 'success');
+        }
+
+        // =========================================================================
+        // 7. UI RENDERING
+        // =========================================================================
+        function getSubjectsForTrack(trackId) {
+            const track = DEFAULT_TRACKS.find(t => t.id === trackId);
+            return [...(track ? track.subjects : []), ...(customSubjects[trackId] || [])];
+        }
+
+        function renderAll() {
+            document.getElementById('countAll').textContent = notes.length;
+            document.getElementById('countPinned').textContent = notes.filter(n => n.pinned).length;
+            renderTracksNav();
+            renderNotesGrid();
+        }
+
+        function renderTracksNav() {
+            const container = document.getElementById('tracksNavContainer');
+            container.innerHTML = '';
+
+            DEFAULT_TRACKS.forEach(track => {
+                const trackCount = notes.filter(n => n.trackId === track.id).length;
+                const isTrackActive = activeFilter.type === 'track' && activeFilter.trackId === track.id;
+
+                const section = document.createElement('div');
+                section.className = 'space-y-1';
+
+                const trackBtn = document.createElement('button');
+                trackBtn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-bold transition ${
+                    isTrackActive
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+                trackBtn.innerHTML = `
+                    <span class="flex items-center gap-2 truncate"><span>${track.icon}</span><span class="truncate">${escapeHtml(track.name)}</span></span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">${trackCount}</span>
+                `;
+                trackBtn.onclick = () => {
+                    setFilter({ type: 'track', trackId: track.id, subject: null });
+                    closeMobileSidebar();
+                };
+                section.appendChild(trackBtn);
+
+                const subList = document.createElement('div');
+                subList.className = 'pl-4 space-y-0.5';
+
+                getSubjectsForTrack(track.id).forEach(sub => {
+                    const subCount = notes.filter(n => n.trackId === track.id && n.subject === sub).length;
+                    const isSubActive = activeFilter.type === 'subject' && activeFilter.trackId === track.id && activeFilter.subject === sub;
+                    const subBtn = document.createElement('button');
+                    subBtn.className = `w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                        isSubActive
+                            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 font-semibold'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
+                    }`;
+                    subBtn.innerHTML = `
+                        <span class="truncate text-left">${escapeHtml(sub)}</span>
+                        ${subCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 ml-1">${subCount}</span>` : ''}
+                    `;
+                    subBtn.onclick = () => {
+                        setFilter({ type: 'subject', trackId: track.id, subject: sub });
+                        closeMobileSidebar();
+                    };
+                    subList.appendChild(subBtn);
+                });
+
+                section.appendChild(subList);
+                container.appendChild(section);
+            });
+        }
+
+        function setFilter(filterObj) {
+            activeFilter = filterObj;
+
+            // Update sidebar quick filter styles
+            document.querySelectorAll('.nav-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.filter === filterObj.type;
+                btn.className = `nav-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition ${
+                    isActive
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`;
+            });
+
+            // Update mobile bottom tab styles
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                const tab = btn.dataset.mobileTab;
+                const active = (tab === 'all' && filterObj.type === 'all') || (tab === filterObj.trackId);
+                btn.className = `mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] transition ${
+                    active ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'
+                }`;
+            });
+
+            const titleEl = document.getElementById('currentViewTitle');
+            const subEl = document.getElementById('currentViewSubtitle');
+            const addSubBtn = document.getElementById('addCustomSubjectBtn');
+
+            if (filterObj.type === 'all') {
+                titleEl.textContent = 'সব নোট';
+                subEl.textContent = 'আপনার বিসিএস, ব্যাংক ও ব্যক্তিগত শর্ট নোটসমূহ';
+                addSubBtn.classList.add('hidden');
+            } else if (filterObj.type === 'pinned') {
+                titleEl.textContent = 'গুরুত্বপূর্ণ নোট (Pinned)';
+                subEl.textContent = 'পিন করে রাখা বিশেষ নোটসমূহ';
+                addSubBtn.classList.add('hidden');
+            } else if (filterObj.type === 'track') {
+                const tr = DEFAULT_TRACKS.find(t => t.id === filterObj.trackId);
+                titleEl.textContent = tr ? `${tr.icon} ${tr.name}` : 'নোটসমূহ';
+                subEl.textContent = 'এই ক্যাটাগরির সকল সাবজেক্টের নোট';
+                addSubBtn.classList.remove('hidden');
+            } else if (filterObj.type === 'subject') {
+                const tr = DEFAULT_TRACKS.find(t => t.id === filterObj.trackId);
+                titleEl.textContent = filterObj.subject;
+                subEl.textContent = tr ? tr.name : '';
+                addSubBtn.classList.remove('hidden');
+            }
+
+            renderTracksNav();
+            renderNotesGrid();
+        }
+
+        function renderNotesGrid() {
+            const grid = document.getElementById('notesGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            const filtered = notes.filter(n => {
+                if (activeFilter.type === 'pinned' && !n.pinned) return false;
+                if (activeFilter.type === 'track' && n.trackId !== activeFilter.trackId) return false;
+                if (activeFilter.type === 'subject' && (n.trackId !== activeFilter.trackId || n.subject !== activeFilter.subject)) return false;
+
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    const match = (n.title || '').toLowerCase().includes(q)
+                        || (n.content || '').toLowerCase().includes(q)
+                        || (n.subject || '').toLowerCase().includes(q)
+                        || (n.tags || []).some(t => t.toLowerCase().includes(q));
+                    if (!match) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            filtered.forEach(note => {
+                const tr = DEFAULT_TRACKS.find(t => t.id === note.trackId);
+                const dateStr = note.updatedAt ? new Date(note.updatedAt).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' }) : '';
+                const langBadge = note.language === 'en' ? 'EN' : note.language === 'mixed' ? 'BN+EN' : 'বাংলা';
+
+                const card = document.createElement('article');
+                card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 truncate max-w-[80%]">
+                                ${tr ? tr.icon : '📝'} ${escapeHtml(note.subject || (tr ? tr.name : 'General'))}
+                            </span>
+                            <button class="pin-btn p-1.5 rounded-lg transition ${note.pinned ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/20' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="পিন করুন">
+                                <svg class="w-4 h-4" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-slate-100 mb-1.5 line-clamp-2 cursor-pointer edit-trigger">${escapeHtml(note.title)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-5 leading-relaxed mb-3 cursor-pointer edit-trigger">${escapeHtml(note.content)}</p>
+                    </div>
+                    <div>
+                        ${note.tags && note.tags.length > 0 ? `
+                            <div class="flex flex-wrap gap-1 mb-3">
+                                ${note.tags.slice(0, 4).map(t => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">#${escapeHtml(t)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span>${dateStr}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold text-[10px]">${langBadge}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button class="copy-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 transition" title="কপি করুন">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </button>
+                                <button class="edit-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 transition" title="এডিট করুন">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <button class="delete-btn p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 transition" title="মুছে ফেলুন">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.pin-btn').onclick = () => togglePinNote(note.id);
+                card.querySelector('.copy-btn').onclick = () => copyText(`${note.title}\n\n${note.content}`);
+                card.querySelector('.edit-btn').onclick = () => openEditorModal(note);
+                card.querySelectorAll('.edit-trigger').forEach(el => el.onclick = () => openEditorModal(note));
+                card.querySelector('.delete-btn').onclick = () => {
+                    noteToDeleteId = note.id;
+                    document.getElementById('deleteModal').classList.remove('hidden');
+                };
+
+                grid.appendChild(card);
+            });
+        }
+
+        // =========================================================================
+        // 8. EDITOR, PIN LOCK & BACKUP UTILITIES
+        // =========================================================================
+        function populateTrackSelect() {
+            document.getElementById('noteTrackSelect').innerHTML =
+                DEFAULT_TRACKS.map(t => `<option value="${t.id}">${t.icon} ${escapeHtml(t.name)}</option>`).join('');
+        }
+
+        function populateSubjectSelect(trackId, selectedSubject = '') {
+            const subSelect = document.getElementById('noteSubjectSelect');
+            const subjects = getSubjectsForTrack(trackId);
+            subSelect.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (selectedSubject && subjects.includes(selectedSubject)) {
+                subSelect.value = selectedSubject;
+            }
+        }
+
+        function openEditorModal(note = null) {
+            populateTrackSelect();
+            const isEdit = !!(note && note.id);
+            document.getElementById('editorModalTitle').textContent = isEdit ? 'নোট এডিট করুন' : 'নতুন নোট';
+            document.getElementById('editNoteId').value = isEdit ? note.id : '';
+            document.getElementById('noteTitleInput').value = note?.title || '';
+            document.getElementById('noteContentInput').value = note?.content || '';
+
+            const defaultTrack = note?.trackId || activeFilter.trackId || 'bcs';
+            document.getElementById('noteTrackSelect').value = defaultTrack;
+            populateSubjectSelect(defaultTrack, note?.subject || activeFilter.subject || '');
+
+            document.getElementById('noteTagsInput').value = (note?.tags || []).join(', ');
+            document.getElementById('noteLangSelect').value = note?.language || 'bn';
+            document.getElementById('notePinnedCheckbox').checked = !!note?.pinned;
+
+            document.getElementById('editorModal').classList.remove('hidden');
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editorModal').classList.add('hidden');
+        }
+
+        function updateSecurityAndAiUI() {
+            const pinBadge = document.getElementById('pinStatusBadge');
+            const lockNowBtn = document.getElementById('lockNowBtn');
+            const removePinBtn = document.getElementById('removePinBtn');
+            const headerLockBtn = document.getElementById('headerLockBtn');
+
+            if (pinHash) {
+                pinBadge.textContent = 'চালু আছে';
+                pinBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+                lockNowBtn.classList.remove('hidden');
+                removePinBtn.classList.remove('hidden');
+                headerLockBtn.classList.remove('hidden');
+            } else {
+                pinBadge.textContent = 'বন্ধ';
+                pinBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+                lockNowBtn.classList.add('hidden');
+                removePinBtn.classList.add('hidden');
+                headerLockBtn.classList.add('hidden');
+            }
+
+            const aiBadge = document.getElementById('apiKeyStatusBadge');
+            if (geminiApiKey) {
+                aiBadge.textContent = 'AI সক্রিয়';
+                aiBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+            } else {
+                aiBadge.textContent = 'অফলাইন মোড';
+                aiBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+            }
+        }
+
+        function lockApp() {
+            if (!pinHash) return;
+            enteredPinBuffer = '';
+            updatePinDotsUI();
+            document.getElementById('pinUnlockError').textContent = '';
+            document.getElementById('settingsModal').classList.add('hidden');
+            document.getElementById('pinLockOverlay').classList.remove('hidden');
+        }
+
+        function updatePinDotsUI() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, i) => {
+                if (i < enteredPinBuffer.length) {
+                    dot.classList.add('bg-indigo-600');
+                } else {
+                    dot.classList.remove('bg-indigo-600');
+                }
+            });
+        }
+
+        async function handlePinDigit(digit) {
+            if (enteredPinBuffer.length >= 4) return;
+            enteredPinBuffer += digit;
+            updatePinDotsUI();
+            document.getElementById('pinUnlockError').textContent = '';
+
+            if (enteredPinBuffer.length === 4) {
+                const hashed = await hashPin(enteredPinBuffer);
+                if (hashed === pinHash) {
+                    document.getElementById('pinLockOverlay').classList.add('hidden');
+                    enteredPinBuffer = '';
+                    updatePinDotsUI();
+                } else {
+                    document.getElementById('pinUnlockError').textContent = 'ভুল পিন! আবার চেষ্টা করুন।';
+                    setTimeout(() => {
+                        enteredPinBuffer = '';
+                        updatePinDotsUI();
+                    }, 350);
+                }
+            }
+        }
+
+        function exportFile(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`${filename} ডাউনলোড শুরু হয়েছে।`, 'success');
+        }
+
+        function copyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('নোট কপি করা হয়েছে!', 'success');
+            } catch (e) {
+                showToast('কপি করতে সমস্যা হয়েছে।', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 text-white'
+                : type === 'error'
+                ? 'bg-red-600 text-white'
+                : 'bg-slate-800 text-white';
+            toast.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold pointer-events-auto transition`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 9. EVENT LISTENERS
+        // =========================================================================
+        document.getElementById('openSidebarBtn').onclick = openMobileSidebar;
+        document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
+        document.getElementById('sidebarBackdrop').onclick = closeMobileSidebar;
+
+        // Theme Toggle
+        document.getElementById('themeToggleBtn').onclick = () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        };
+
+        // Sidebar Quick Filters
+        document.querySelectorAll('.nav-filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                setFilter({ type: btn.dataset.filter, trackId: null, subject: null });
+                closeMobileSidebar();
+            };
+        });
+
+        // Mobile Bottom Tabs
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                const tab = btn.dataset.mobileTab;
+                if (tab === 'all') setFilter({ type: 'all', trackId: null, subject: null });
+                else setFilter({ type: 'track', trackId: tab, subject: null });
+            };
+        });
+
+        // Search Input
+        document.getElementById('searchInput').oninput = (e) => {
+            searchQuery = e.target.value.trim();
+            renderNotesGrid();
+        };
+
+        // Voice Modal Controls
+        document.getElementById('sidebarRecordBtn').onclick = () => { closeMobileSidebar(); openVoiceModal(); };
+        document.getElementById('floatingMicBtn').onclick = openVoiceModal;
+        document.getElementById('emptyStateRecordBtn').onclick = openVoiceModal;
+        document.getElementById('closeVoiceModalBtn').onclick = closeVoiceModal;
+
+        document.querySelectorAll('.speech-lang-btn').forEach(btn => {
+            btn.onclick = () => {
+                speechLang = btn.dataset.speechLang;
+                document.querySelectorAll('.speech-lang-btn').forEach(b => {
+                    const active = b.dataset.speechLang === speechLang;
+                    b.className = `speech-lang-btn py-2.5 px-3 rounded-xl text-xs font-bold border transition ${
+                        active
+                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`;
+                });
+                if (isRecording) {
+                    stopSpeechRecognition();
+                    setTimeout(startSpeechRecognition, 250);
+                }
+            };
+        });
+
+        document.getElementById('toggleRecordBtn').onclick = () => {
+            if (!isRecording) startSpeechRecognition();
+            else stopSpeechRecognition();
+        };
+
+        document.getElementById('manualFallbackBtn').onclick = () => {
+            closeVoiceModal();
+            openEditorModal();
+        };
+
+        document.getElementById('useTranscriptBtn').onclick = () => {
+            if (isRecording) stopSpeechRecognition();
+            const raw = finalTranscript.trim();
+            const formatted = formatTextLocally(raw);
+            closeVoiceModal();
+            openEditorModal({
+                title: formatted.title,
+                content: formatted.content,
+                trackId: activeFilter.trackId || 'bcs',
+                subject: activeFilter.subject || '',
+                language: speechLang === 'en-US' ? 'en' : 'bn',
+                tags: [],
+                pinned: false
+            });
+        };
+
+        // Editor Modal Controls
+        document.getElementById('sidebarNewTextBtn').onclick = () => { closeMobileSidebar(); openEditorModal(); };
+        document.getElementById('closeEditorModalBtn').onclick = closeEditorModal;
+        document.getElementById('cancelEditorBtn').onclick = closeEditorModal;
+        document.getElementById('saveNoteBtn').onclick = saveNote;
+        document.getElementById('noteTrackSelect').onchange = (e) => populateSubjectSelect(e.target.value);
+        document.getElementById('smartShortNoteBtn').onclick = runSmartShortNote;
+
+        // Custom Subject Modal
+        document.getElementById('addCustomSubjectBtn').onclick = () => {
+            document.getElementById('customSubjectInput').value = '';
+            document.getElementById('subjectModal').classList.remove('hidden');
+        };
+        document.getElementById('cancelSubjectBtn').onclick = () => document.getElementById('subjectModal').classList.add('hidden');
+        document.getElementById('saveSubjectBtn').onclick = () => {
+            const name = document.getElementById('customSubjectInput').value.trim();
+            const trackId = activeFilter.trackId || 'bcs';
+            if (!name) return;
+            if (!customSubjects[trackId].includes(name)) {
+                customSubjects[trackId].push(name);
+                saveCustomSubjectsToStorage();
+                renderTracksNav();
+                showToast(`"${name}" সাবজেক্ট যোগ করা হয়েছে!`, 'success');
+            }
+            document.getElementById('subjectModal').classList.add('hidden');
+        };
+
+        // Delete Modal
+        document.getElementById('cancelDeleteBtn').onclick = () => {
+            noteToDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        };
+        document.getElementById('confirmDeleteBtn').onclick = deleteNoteConfirmed;
+
+        // Settings Modal & Tabs
+        function openSettingsModal() {
+            closeMobileSidebar();
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+            updateSecurityAndAiUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        document.getElementById('openSettingsBtn').onclick = openSettingsModal;
+        document.getElementById('headerSettingsBtn').onclick = openSettingsModal;
+        document.getElementById('closeSettingsModalBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+
+        document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                const target = btn.dataset.settingsTab;
+                document.querySelectorAll('.settings-tab-btn').forEach(b => {
+                    const active = b.dataset.settingsTab === target;
+                    b.className = `settings-tab-btn pb-2.5 px-2 border-b-2 transition ${
+                        active ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    }`;
+                });
+                document.querySelectorAll('.settings-tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`settingsTab-${target}`).classList.remove('hidden');
+            };
+        });
+
+        // PIN Lock Controls
+        document.getElementById('savePinBtn').onclick = async () => {
+            const pin = document.getElementById('newPinInput').value.trim();
+            if (!/^\d{4}$/.test(pin)) {
+                showToast('অনুগ্রহ করে ৪ ডিজিটের সংখ্যা দিন (যেমন: 1234)', 'error');
+                return;
+            }
+            pinHash = await hashPin(pin);
+            localStorage.setItem(STORAGE_KEYS.PIN_HASH, pinHash);
+            document.getElementById('newPinInput').value = '';
+            updateSecurityAndAiUI();
+            showToast('৪-ডিজিট পিন লক সেট করা হয়েছে!', 'success');
+        };
+
+        document.getElementById('lockNowBtn').onclick = lockApp;
+        document.getElementById('headerLockBtn').onclick = lockApp;
+        document.getElementById('removePinBtn').onclick = () => {
+            pinHash = null;
+            localStorage.removeItem(STORAGE_KEYS.PIN_HASH);
+            updateSecurityAndAiUI();
+            showToast('পিন লক মুছে ফেলা হয়েছে।', 'info');
+        };
+
+        document.querySelectorAll('.pin-key').forEach(btn => {
+            btn.onclick = () => handlePinDigit(btn.dataset.pinKey);
+        });
+        document.getElementById('pinClearKey').onclick = () => {
+            enteredPinBuffer = '';
+            updatePinDotsUI();
+        };
+        document.getElementById('pinBackKey').onclick = () => {
+            enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+            updatePinDotsUI();
+        };
+
+        // BYOK Gemini API Key Controls
+        document.getElementById('saveApiKeyBtn').onclick = () => {
+            const key = document.getElementById('geminiApiKeyInput').value.trim();
+            geminiApiKey = key;
+            if (key) localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, key);
+            else localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+            updateSecurityAndAiUI();
+            showToast(key ? 'Gemini API Key সেভ করা হয়েছে!' : 'API Key খালি রাখা হয়েছে (অফলাইন মোড)।', 'success');
+        };
+        document.getElementById('clearApiKeyBtn').onclick = () => {
+            geminiApiKey = '';
+            document.getElementById('geminiApiKeyInput').value = '';
+            localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+            updateSecurityAndAiUI();
+            showToast('API Key মুছে ফেলা হয়েছে।', 'info');
+        };
+
+        // Backup Export & JSON Restore
+        document.getElementById('exportJsonBtn').onclick = () => {
+            const payload = { version: 1, exportedAt: new Date().toISOString(), notes, customSubjects };
+            exportFile(`voicenote-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        };
+        document.getElementById('exportMdBtn').onclick = () => {
+            const md = notes.map(n => `# ${n.title}\n**ক্যাটাগরি:** ${n.trackId.toUpperCase()} | **সাবজেক্ট:** ${n.subject}\n\n${n.content}\n\n---`).join('\n\n');
+            exportFile(`voicenote-study-sheet-${new Date().toISOString().slice(0,10)}.md`, md, 'text/markdown');
+        };
+        document.getElementById('importJsonInput').onchange = (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const importedNotes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
+                    if (!importedNotes) throw new Error('Invalid format');
+
+                    // Merge without duplicating existing IDs
+                    const existingIds = new Set(notes.map(n => n.id));
+                    let added = 0;
+                    importedNotes.forEach(n => {
+                        if (n && typeof n === 'object' && !existingIds.has(n.id)) {
+                            notes.push(n);
+                            added++;
+                        }
+                    });
+                    if (parsed.customSubjects) {
+                        ['bcs', 'bank', 'personal'].forEach(k => {
+                            const merged = new Set([...(customSubjects[k] || []), ...(parsed.customSubjects[k] || [])]);
+                            customSubjects[k] = Array.from(merged);
+                        });
+                        saveCustomSubjectsToStorage();
+                    }
+                    sortNotes();
+                    saveNotesToStorage();
+                    renderAll();
+                    showToast(`${added}টি নোট সফলভাবে রিস্টোর হয়েছে!`, 'success');
+                } catch (err) {
+                    showToast('ভুল ব্যাকআপ ফাইল! সঠিক JSON ফাইল সিলেক্ট করুন।', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        // =========================================================================
+        // 10. INITIALIZE APP ON LOAD
+        // =========================================================================
+        loadStateFromStorage();
+        sortNotes();
+        updateSecurityAndAiUI();
+        renderAll();
+        if (pinHash) lockApp();
+    </script>
+</body>
+</html>
