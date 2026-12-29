@@ -220,9 +220,9 @@
                 <!-- Search Input -->
                 <div class="relative flex-1 max-w-xl">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <input id="searchInput" type="text" placeholder="বাংলা বা ইংরেজিতে নোট খুঁজুন..."
+                    <input id="searchInput" type="text" placeholder="Search..."
                         class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition">
-                    <button id="clearSearchBtn" type="button" title="সার্চ মুছুন" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <button id="clearSearchBtn" type="button" title="Clear" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -234,7 +234,7 @@
                 </button>
 
                 <!-- Quick Settings Icon (Mobile) -->
-                <button id="headerSettingsBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="সেটিংস">
+                <button id="headerSettingsBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Settings">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 </button>
             </header>
@@ -244,7 +244,7 @@
                 <!-- Current View Header -->
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div class="flex items-start gap-2.5 min-w-0">
-                        <button id="viewBackBtn" type="button" title="পেছনে যান"
+                        <button id="viewBackBtn" type="button" title="Back"
                             class="hidden mt-0.5 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-700 dark:text-slate-200 transition shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                         </button>
@@ -316,7 +316,7 @@
     </nav>
 
     <!-- ==================== FLOATING QUICK-CAPTURE MIC BUTTON ==================== -->
-    <button id="floatingMicBtn" title="দ্রুত ভয়েস নোট রেকর্ড করুন"
+    <button id="floatingMicBtn" title="Record"
         class="fixed bottom-20 lg:bottom-7 right-5 lg:right-7 z-30 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-indigo-600 to-emerald-500 hover:from-indigo-700 hover:to-emerald-600 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center transition transform hover:scale-105 active:scale-95">
         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
     </button>
@@ -366,16 +366,16 @@
             <div class="mt-2 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 min-h-[88px] max-h-36 overflow-y-auto">
                 <p id="liveFinalText" class="text-sm text-slate-800 dark:text-slate-100 whitespace-pre-wrap"></p>
                 <p id="liveInterimText" class="text-sm text-indigo-500 dark:text-indigo-400 italic"></p>
-                <p id="livePlaceholder" class="text-xs text-slate-400">আপনার বলা কথাগুলো এখানে লাইভ দেখা যাবে...</p>
+                <p id="livePlaceholder" class="text-xs text-slate-400">your talk will live here...</p>
             </div>
 
             <!-- Voice Modal Footer Actions -->
             <div class="mt-4 flex items-center justify-between gap-2">
                 <button id="manualFallbackBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    ম্যানুয়ালি লিখুন
+                    write manually
                 </button>
                 <button id="useTranscriptBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition disabled:opacity-40" disabled>
-                    নোট তৈরি করুন →
+                   create notes →
                 </button>
             </div>
         </div>
@@ -386,7 +386,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- Editor Header -->
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-                <h3 id="editorModalTitle" class="font-bold text-base">নতুন নোট</h3>
+                <h3 id="editorModalTitle" class="font-bold text-base">New</h3>
                 <div class="flex items-center gap-1.5">
                     <button id="smartShortNoteBtn" type="button" title="নোটটি সুন্দর বুলেট-পয়েন্ট শর্ট নোটে সাজান (BYOK Gemini বা অফলাইন)"
                         class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:from-indigo-700 hover:to-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
@@ -409,11 +409,11 @@
                 <!-- Track & Subject Selectors -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ক্যাটাগরি (Track)</label>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Category(Track)</label>
                         <select id="noteTrackSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">সাবজেক্ট (Subject)</label>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Subject</label>
                         <select id="noteSubjectSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
                     </div>
                 </div>
@@ -421,37 +421,36 @@
                 <!-- Note Content with Icon-Only Cursor Voice Button -->
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <label for="noteContentInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">মূল নোট (Content)</label>
+                        <label for="noteContentInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Content</label>
                         <div class="flex items-center gap-2">
                             <span id="inlineVoiceStatus" class="text-[11px] font-medium text-slate-500 dark:text-slate-400"></span>
-                            <button id="inlineLangBtn" type="button" title="ভয়েস ভাষা পরিবর্তন" aria-label="ভয়েস ভাষা পরিবর্তন"
+                            <button id="inlineLangBtn" type="button" title="change voice language" aria-label="change voice language"
                                 class="h-8 px-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:border-indigo-400 transition">
                                 বাংলা
                             </button>
-                            <button id="inlineMicBtn" type="button" title="কার্সরে ভয়েস যোগ করুন" aria-label="কার্সরে ভয়েস যোগ করুন"
+                            <button id="inlineMicBtn" type="button" title="add voice" aria-label="add voice"
                                 class="relative w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md shadow-indigo-500/30 transition active:scale-95">
                                 <svg id="inlineMicIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0014 0m-7 7v5m-4 0h8"/></svg>
                                 <svg id="inlineStopIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
                             </button>
                         </div>
                     </div>
-                    <textarea id="noteContentInput" rows="8" spellcheck="false" placeholder="এখানে আপনার নোট লিখুন বা উপরের মাইক আইকনে ট্যাপ করে কার্সরে ভয়েস যোগ করুন..."
+                    <textarea id="noteContentInput" rows="8" spellcheck="false" placeholder="Create note..."
                         class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
                 </div>
 
                 <!-- Tags & Language -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ট্যাগ (কমা দিয়ে আলাদা করুন)</label>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tag</label>
                         <input id="noteTagsInput" type="text" placeholder="যেমন: সংবিধান, ৪৬তম বিসিএস, গুরুত্বপূর্ণ"
                             class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ভাষা</label>
                         <select id="noteLangSelect" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="bn">বাংলা (Bengali)</option>
+                            <option value="bn">বাংলা </option>
                             <option value="en">English</option>
-                            <option value="mixed">মিশ্র (Bn + En)</option>
                         </select>
                     </div>
                 </div>
@@ -461,11 +460,11 @@
             <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/70">
                 <label class="flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
                     <input id="notePinnedCheckbox" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
-                    <span>গুরুত্বপূর্ণ নোট হিসেবে রাখুন (Pin)</span>
+                    <span>Pin if important</span>
                 </label>
                 <div class="flex items-center gap-2">
-                    <button id="cancelEditorBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">বাতিল</button>
-                    <button id="saveNoteBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">সেভ করুন</button>
+                    <button id="cancelEditorBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition">Cancel</button>
+                    <button id="saveNoteBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">Save</button>
                 </div>
             </div>
         </div>
@@ -475,16 +474,15 @@
     <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h3 class="text-lg font-bold">সেটিংস, সিকিউরিটি ও ব্যাকআপ</h3>
+                <h3 class="text-lg font-bold">Setting and Backup</h3>
                 <button id="closeSettingsModalBtn" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             <div class="px-6 pt-3 flex gap-2 border-b border-slate-200 dark:border-slate-800 text-xs font-bold">
-                <button type="button" data-settings-tab="security" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">সিকিউরিটি ও ব্যাকআপ</button>
-                <button type="button" data-settings-tab="ai" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">✨ AI কী (ঐচ্ছিক)</button>
-                <button type="button" data-settings-tab="install" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">📱 ফোনে ইনস্টল</button>
+                <button type="button" data-settings-tab="security" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">Security and Backup</button>
+                <button type="button" data-settings-tab="install" class="settings-tab-btn pb-2.5 px-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">📱 Inatall</button>
             </div>
 
             <div class="p-6 overflow-y-auto space-y-5 flex-1">
@@ -493,30 +491,30 @@
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                         <div class="flex items-center justify-between">
                             <div>
-                                <h4 class="text-sm font-bold">৪-ডিজিট অ্যাপ পিন লক (SHA-256)</h4>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">আপনার পিন এনক্রিপ্টেড হ্যাশ হিসেবে সেভ থাকে</p>
+                                <h4 class="text-sm font-bold">4 digit pin</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">your pin will save as encripted</p>
                             </div>
-                            <span id="pinStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">বন্ধ</span>
+                            <span id="pinStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">close</span>
                         </div>
                         <div class="flex gap-2">
                             <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="নতুন ৪-ডিজিট পিন"
                                 class="flex-1 py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button id="savePinBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">সেট করুন</button>
+                            <button id="savePinBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">SET</button>
                         </div>
                         <div class="flex items-center justify-between pt-1">
-                            <button id="lockNowBtn" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">এখনই লক করুন</button>
-                            <button id="removePinBtn" class="hidden text-xs font-semibold text-red-500 hover:underline">পিন মুছে ফেলুন</button>
+                            <button id="lockNowBtn" class="hidden text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">lock</button>
+                            <button id="removePinBtn" class="hidden text-xs font-semibold text-red-500 hover:underline">Clear pin</button>
                         </div>
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                         <div>
-                            <h4 class="text-sm font-bold">ব্যাকআপ ও রিস্টোর (Backup & Restore)</h4>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">সব নোট ফোনে ব্যাকআপ রাখুন বা নতুন ডিভাইসে রিস্টোর করুন</p>
+                            <h4 class="text-sm font-bold">Backup & Restore</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Create backup on phone</p>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <button id="exportJsonBtn" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-xs font-semibold transition">
-                                ⬇️ JSON ব্যাকআপ
+                                ⬇️ JSON Backup
                             </button>
                             <button id="exportMdBtn" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-xs font-semibold transition">
                                 📄 Markdown (.md)
@@ -524,7 +522,7 @@
                         </div>
                         <div class="pt-1">
                             <label class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-dashed border-emerald-400 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition">
-                                <span>⬆️ JSON ব্যাকআপ ইমপোর্ট (Restore) করুন</span>
+                                <span>⬆️ Restore JSON Backup</span>
                                 <input id="importJsonInput" type="file" accept=".json" class="hidden">
                             </label>
                         </div>
@@ -570,14 +568,14 @@
     <div id="subjectModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
             <div>
-                <h3 class="text-base font-bold">নতুন সাবজেক্ট যোগ করুন</h3>
+                <h3 class="text-base font-bold">Add new subject</h3>
                 <p id="subjectModalTrackLabel" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
             </div>
-            <input id="customSubjectInput" type="text" placeholder="সাবজেক্টের নাম লিখুন..."
+            <input id="customSubjectInput" type="text" placeholder="Write name..."
                 class="w-full py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <div class="flex justify-end gap-2">
-                <button id="cancelSubjectBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">বাতিল</button>
-                <button id="saveSubjectBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">যোগ করুন</button>
+                <button id="cancelSubjectBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancle</button>
+                <button id="saveSubjectBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Add</button>
             </div>
         </div>
     </div>
@@ -589,12 +587,12 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </div>
             <div>
-                <h3 class="text-base font-bold">নোটটি মুছে ফেলবেন?</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">মুছে ফেললে এটি আর ফিরে পাওয়া যাবে না।</p>
+                <h3 class="text-base font-bold">clear?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">will be permanently delete</p>
             </div>
             <div class="flex justify-center gap-2">
-                <button id="cancelDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">না, থাক</button>
-                <button id="confirmDeleteBtn" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">হ্যাঁ, মুছে ফেলুন</button>
+                <button id="cancelDeleteBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cencle</button>
+                <button id="confirmDeleteBtn" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Delete</button>
             </div>
         </div>
     </div>
@@ -649,7 +647,7 @@
 
         const SUBJECT_ICONS = {
             'বাংলা': '✍️',
-            'English': '🔤',
+            'English': '📙',
             'বাংলাদেশ বিষয়াবলি': '🏛️',
             'আন্তর্জাতিক বিষয়াবলি': '🌍',
             'সাধারণ বিজ্ঞান': '🔬',
